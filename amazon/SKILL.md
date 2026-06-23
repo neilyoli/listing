@@ -31,16 +31,10 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 - 不重复标题/五点已有词，覆盖空间、功能、风格、人群四维度长尾词
 - 使用连字符连接词组，排除填充词（a, the, in, at 等）
 
-## Output Format（在公共字段基础上追加）
-输出 JSON 时在公共字段之外增加 `searchTerms`：
+## Output Schema
 
-```json
-{
-  "title": "string（200字符以内）",
-  "bullets": ["string", "string", "string", "string", "string"],
-  "description": "string（2000字符以内，纯文本）",
-  "brand": "string",
-  "keywords": ["string"],
-  "searchTerms": ["string（合计250字节以内）"]
-}
-```
+遵守总控 `AMAZON schema`。
+本平台额外要求：
+- `bullets` 正好 5 条
+- `searchTerms` 必须输出，合计不超过 250 bytes
+- 不得输出 `productOverviewBullets`

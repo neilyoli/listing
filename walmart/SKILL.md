@@ -26,15 +26,11 @@ description: "Use this skill when generating a Walmart Listing for furniture pro
 ### 合规红线（Forbidden）
 - 大小写：Title case 或 Sentence case，Key Features 不需要首词全大写
 
-## Output Format（公共字段，searchTerms 对应 Walmart 搜索关键词）
+## Output Schema
 
-```json
-{
-  "title": "string（严格 90 字符以内）",
-  "bullets": ["string", "string", "string", "string", "string"],
-  "description": "string（Shelf Description，纯文本，无 HTML）",
-  "brand": "string",
-  "keywords": ["string"],
-  "searchTerms": ["string"]
-}
-```
+遵守总控 `WALMART schema`。
+本平台额外要求：
+- 默认输出 5 条 `bullets`
+- 用户明确要求时可输出 3-10 条
+- `searchTerms` 必须输出
+- 不得输出 `productOverviewBullets`

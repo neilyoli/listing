@@ -133,13 +133,83 @@ description: "Unified Listing generation workflow — read this first, then acti
 - **禁止联系方式**：不得出现电话、邮箱、网址、二维码、竞品品牌名
 - **关键词**：自然嵌入正文，禁止末尾堆砌
 
-## 公共输出字段（所有平台 JSON 必须包含）
-平台技能可在此基础上**追加**平台专属字段，不得删减以下字段：
+## 统一 JSON Schema 规则
+最终 `<output>` 内必须只包含一个合法 JSON 对象。字段必须严格遵守目标平台 schema，不得混用其他平台字段。
+
+### 所有平台通用字段
+
+所有平台都必须包含以下字段：
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| `title` | string | 产品标题 |
-| `bullets` | string[] | 卖点列表（条数见平台技能） |
-| `description` | string | 产品描述（纯文本） |
-| `brand` | string | 品牌名称 |
-| `keywords` | string[] | 关键词列表 |
+| `platform` | string | 目标平台，必须为 `"AMAZON"` / `"WALMART"` / `"HOME_DEPOT"` |
+| `brand` | string | 品牌名称，必须来自用户素材 |
+| `title` | string | 产品标题，遵守目标平台标题规则 |
+| `bullets` | string[] | 主卖点数组，数量遵守目标平台规则 |
+| `description` | string | 产品描述，纯文本 |
+| `keywords` | string[] | 已使用的肯定关键词清单，不包含否定关键词 |
+
+### AMAZON schema
+
+当 `platform="AMAZON"` 时，JSON 必须为：
+
+{
+"platform": "AMAZON",
+"brand": "string",
+"title": "string",
+"bullets": ["string", "string", "string", "string", "string"],
+"description": "string",
+"keywords": ["string"],
+"searchTerms": ["string"]
+}
+
+AMAZON 字段要求：
+- `bullets` 必须正好 5 条
+- `searchTerms` 必须输出，合计不超过 250 bytes
+- 不得输出 `productOverviewBullets`
+
+### WALMART schema
+
+当 `platform="WALMART"` 时，JSON 必须为：
+
+{
+"platform": "WALMART",
+"brand": "string",
+"title": "string",
+"bullets": ["string", "string", "string", "string", "string"],
+"description": "string",
+"keywords": ["string"],
+"searchTerms": ["string"]
+}
+
+WALMART 字段要求：
+- 默认输出 5 条 `bullets`
+- 若用户明确要求，可输出 3-10 条
+- `searchTerms` 必须输出
+- 不得输出 `productOverviewBullets`
+
+### HOME_DEPOT schema
+
+当 `platform="HOME_DEPOT"` 时，JSON 必须为：
+
+{
+"platform": "HOME_DEPOT",
+"brand": "string",
+"title": "string",
+"productOverviewBullets": ["string", "string", "string"],
+"bullets": ["string", "string", "string", "string", "string", "string"],
+"description": "string",
+"keywords": ["string"]
+}
+
+HOME_DEPOT 字段要求：
+- `productOverviewBullets` 必须正好 3 条
+- `bullets` 必须正好 6 条
+- 不得输出 `searchTerms`
+
+### 字段缺失处理
+
+- 若平台必填字段的信息在用户素材中缺失，不得编造事实。
+- 可以保留字段，但字段内容必须使用有来源的定性表达。
+- 若无法安全生成某个 claim，必须在 `<think>` 的 `missing_source` 中说明，不得在 `<output>` 中生成无来源事实。
+- 不得输出 `null`、空字符串、占位符、`N/A`、`TBD`、`unknown`。

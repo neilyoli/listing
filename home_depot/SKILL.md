@@ -40,15 +40,10 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 ### Description（产品描述）
 - 1000 字符以内，**一整段文字，严禁分段或换行**，纯文本
 
-## Output Format（在公共字段基础上追加 productOverviewBullets）
+## Output Schema
 
-```json
-{
-  "title": "string（120字符以内，按类目模板）",
-  "productOverviewBullets": ["string（40-50字符）", "string", "string"],
-  "bullets": ["string", "string", "string", "string", "string", "string"],
-  "description": "string（1000字符以内，纯文本一段）",
-  "brand": "string",
-  "keywords": ["string"]
-}
-```
+遵守总控 `HOME_DEPOT schema`。
+本平台额外要求：
+- `productOverviewBullets` 正好 3 条
+- `bullets` 正好 6 条
+- 不得输出 `searchTerms`
