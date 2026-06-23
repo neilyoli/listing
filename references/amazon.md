@@ -19,7 +19,7 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 ### Bullets（五点描述）
 - **数量**：5 条，每条建议 250 字符（上限 500 字符），前三条展示核心卖点
 - 差异化：强调质量、具体尺寸、质保信息、空间适配性
-- 具体化：使用数字（如 "750 lbs weight capacity", "30-45 mins assembly"）
+- 具体化：优先使用用户素材中已有数字。示例中的数字仅表示写法,不得作为默认值。若素材未提供承重、安装时间等数字,必须使用定性表达,不得编造具体数值。
 - 合规：木质家具必须包含 CARB Phase 2 合规信息
 
 ### Description（产品描述）

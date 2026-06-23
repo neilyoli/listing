@@ -25,6 +25,12 @@ description: "Unified Listing generation workflow — read this first, then acti
 - A2. 提取 <SEO> 中的:肯定关键词清单、否定关键词清单、目标受众、使用场景
 - A3. 识别每条卖点的"语义极性"(正面/负面/中性),标记 preserve="strict" 的卖点
 - A4. 推导用户痛点:基于目标受众 + 使用场景,列出 3-5 个具体痛点
+- A5. 建立信息来源优先级表:
+    - source=explicit: 用户素材中明确出现的信息,可以使用
+    - source=derived: 可由用户素材直接推出但不新增事实的信息,可以谨慎使用
+    - source=platform_example: 平台规则中的示例数字/示例表达,仅作格式参考,不得作为事实使用
+    - source=missing: 用户素材未提供的信息,不得编造或补写
+    - 所有数字、尺寸、承重、时间、百分比、认证、质保、安装时长、包裹数量、材料等级、法规合规声明都必须标注来源
 
 ### 阶段 B · 草稿生成
 按平台技能规则草拟:标题、五点、描述等
@@ -37,10 +43,17 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 标记 preserve="strict" 的卖点是否原意保留?
 - 结论:✅ 通过 / ❌ 列出问题句 → 重写
 
-[R2 · 禁止外推]
-- 草稿中每个数字、时间、百分比、参数是否都能在原文找到出处?
-- 列出草稿中所有数字 → 逐个标注来源
-- 若存在编造(如"30分钟安装""使用寿命5年") → ❌ 删除或改为定性表述
+[R2 · 信息来源与禁止外推]
+- 草稿中的每个数字、尺寸、承重、时间、百分比、参数、认证、合规声明、质保、安装时长、包裹数量、材料等级是否都能在用户素材中找到明确来源?
+- 列出草稿中所有高风险事实 → 逐个标注来源:
+    - explicit: 用户素材明确提供
+    - derived: 用户素材可直接推出,且未新增事实
+    - platform_example: 平台规则示例,不得作为事实使用
+    - missing: 用户素材未提供
+- source=explicit 或 source=derived → 可以保留
+- source=platform_example 或 source=missing → ❌ 必须删除、改为定性表达,或在 <think> 中标记 missing_source
+- 平台规则中的示例数字、认证、安装时长、承重、合规信息只代表写法,不得作为默认事实
+- 结论: ✅ 通过 / ❌ 列出问题句 → 重写
 
 [R3 · 属性锁定]
 - 颜色/尺寸/材质/型号是否与 A1 记录逐字符一致?
@@ -80,7 +93,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 任意一项规则自检结果为 ❌
 - 肯定关键词覆盖率 < 100%
 - 否定关键词出现次数 > 0
-- 存在原文外的具体数字/参数
+- 存在原文外的具体数字/参数/认证/合规声明/质保/安装时长/包裹数量/材料等级
 - 属性字段(颜色/尺寸/材质)与原文不一致
 
 ## 强制输出格式
@@ -88,7 +101,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 
 ```
 <think>
-（产品分析、卖点提炼、关键词选取等思考过程）
+在 <think> 标签内输出可见的生成检查记录，不输出隐藏推理链。该区域用于展示素材摘要、规则核对、关键词覆盖、重写记录和最终检查结果。
 </think>
 <output>
 {"title": "...", ...}

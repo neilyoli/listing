@@ -27,6 +27,7 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 
 ### Bullets（六点详细卖点）
 - **6 条**，每条 210-250 字符（严禁少于 150 字符）
+- 应优先包含素材中已提供的技术参数。若素材未提供承重、LED 亮度、认证、电流、调节档位等信息，不得补写具体数值或认证，只能使用有来源的功能描述。
 - 格式：`小标题: 详细技术参数和应用场景`
 - 强制内容顺序：
   1. 结构/材质（木材种类或承重磅数）
