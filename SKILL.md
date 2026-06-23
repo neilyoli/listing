@@ -7,10 +7,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 
 ## 工作流程（必须按序执行）
 1. **识别平台**：从请求中确认目标平台（AMAZON / WALMART / HOME_DEPOT）
-2. **根据用户指定平台读取对应规则文件**：在生成前必须先合并：1. 公共规则 2. 对应平台规则 3. 用户输入素材
-      - AMAZON: references/amazon.md
-      - WALMART: references/walmart.md
-      - HOME_DEPOT: references/home_depot.md
+2. **激活平台技能**：调用 `activate_skill("<platform_name>")` 加载平台专属规则（name 小写，如 `amazon`、`walmart`、`home_depot`）,在生成前必须先合并：1. 公共规则 2. 对应平台规则 3. 用户输入素材
 3. **分析素材并完成强制自检**：在 `<think>` 标签内按以下顺序完成所有推理(任意一步不通过必须在 think 内重写,不得进入输出阶段)
 4. **按规范写作**：严格遵循激活技能中的平台规则撰写每个字段
 5. **输出 JSON**：将最终 JSON 放在 `<output>` 标签内
@@ -22,7 +19,15 @@ description: "Unified Listing generation workflow — read this first, then acti
 ### 阶段 A · 素材分析
 - A1. 提取 <ProductInformation> 中的:品牌、品类、核心卖点(逐条列出)、
   关键属性(颜色/尺寸/材质/型号,逐字段记录)
-- A2. 提取 <SEO> 中的:肯定关键词清单、否定关键词清单、目标受众、使用场景
+- A2. 提取 <SEO> 中的:
+    - 肯定关键词清单,并按 primary / secondary / optional 分级
+    - 否定关键词清单
+    - 目标受众
+    - 使用场景
+    - 若用户未提供关键词优先级,根据搜索意图自动分级:
+        - primary = 品类核心词、主搜索词
+        - secondary = 功能/风格/场景长尾词
+        - optional = 同义词、低相关补充词
 - A3. 识别每条卖点的"语义极性"(正面/负面/中性),标记 preserve="strict" 的卖点
 - A4. 推导用户痛点:基于目标受众 + 使用场景,列出 3-5 个具体痛点
 - A5. 建立信息来源优先级表:
@@ -60,12 +65,23 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 标题中属性词是否原文复制?
 - ❌ 任何属性词被改写、合并、推测 → 重写
 
-[R4 · 关键词覆盖]
-- 列出肯定关键词清单,逐个标注在标题/五点/描述中的位置
-- 标题:核心关键词≥2个?
-- 五点+描述:肯定关键词100%覆盖?
-- 否定关键词出现次数=0?
-- ❌ 任何关键词缺失或否定词命中 → 重写
+[R4 · 关键词覆盖与自然度]
+- 将肯定关键词按优先级分为:
+    - primary: 核心品类词/主搜索词,必须覆盖
+    - secondary: 重要长尾词,优先覆盖
+    - optional: 低优先级补充词,仅在自然时覆盖
+- Title:
+    - 必须包含 1 个 primary 关键词
+    - 可自然加入 1 个 secondary 关键词
+    - 不得为了覆盖关键词破坏平台标题长度、标题结构或可读性
+- Bullets + Description:
+    - primary 关键词必须 100% 覆盖
+    - secondary 关键词目标覆盖 ≥70%
+    - optional 关键词自然覆盖,不得堆砌
+- 否定关键词出现次数必须 = 0
+- 同一关键词不得在相邻句子中机械重复
+- 若关键词覆盖与平台长度/可读性冲突,优先遵守平台规则和自然表达
+- 结论: ✅ 通过 / ❌ 列出缺失的 primary 或违规堆砌句 → 重写
 
 [R5 · 标题结构]
 - 是否符合:[品牌]+[核心关键词]+[核心卖点1-2]+[场景/人群]+[关键属性]?
@@ -91,7 +107,9 @@ description: "Unified Listing generation workflow — read this first, then acti
 ## 触发重写的硬性条件(任意一条命中 → 必须在 <think> 内重写,不得进入 output)
 
 - 任意一项规则自检结果为 ❌
-- 肯定关键词覆盖率 < 100%
+- primary 关键词未 100% 覆盖
+- secondary 关键词覆盖严重不足且存在自然嵌入空间
+- 为覆盖关键词导致标题超长、语义不通、重复堆砌
 - 否定关键词出现次数 > 0
 - 存在原文外的具体数字/参数/认证/合规声明/质保/安装时长/包裹数量/材料等级
 - 属性字段(颜色/尺寸/材质)与原文不一致
