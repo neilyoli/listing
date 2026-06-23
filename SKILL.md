@@ -7,7 +7,10 @@ description: "Unified Listing generation workflow — read this first, then acti
 
 ## 工作流程（必须按序执行）
 1. **识别平台**：从请求中确认目标平台（AMAZON / WALMART / HOME_DEPOT）
-2. **激活平台技能**：调用 `activate_skill("<platform_name>")` 加载平台专属规则（name 小写，如 `amazon`、`walmart`、`home_depot`）
+2. **根据用户指定平台读取对应规则文件**：在生成前必须先合并：1. 公共规则 2. 对应平台规则 3. 用户输入素材
+      - AMAZON: references/amazon.md
+      - WALMART: references/walmart.md
+      - HOME_DEPOT: references/home_depot.md
 3. **分析素材并完成强制自检**：在 `<think>` 标签内按以下顺序完成所有推理(任意一步不通过必须在 think 内重写,不得进入输出阶段)
 4. **按规范写作**：严格遵循激活技能中的平台规则撰写每个字段
 5. **输出 JSON**：将最终 JSON 放在 `<output>` 标签内
