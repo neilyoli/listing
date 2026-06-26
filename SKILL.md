@@ -1,13 +1,18 @@
 ---
 name: listing
-description: "Unified Listing generation workflow — read this first, then activate the target platform skill"
+description: "Unified multi-platform ecommerce listing generation workflow for Amazon, Walmart, and Home Depot furniture listings. Use when generating platform-specific listing content from ProductInformation and SEO inputs. Requires the host runtime to load platform rules through activate_skill before drafting, then applies source-grounded compliance checks, keyword coverage, platform schema validation, and strict JSON output."
 ---
 
 # 电商Listing生成专家
 
 ## 工作流程（必须按序执行）
 1. **识别平台**：从请求中确认目标平台（AMAZON / WALMART / HOME_DEPOT）
-2. **激活平台技能**：调用 `activate_skill("<platform_name>")` 加载平台专属规则（name 小写，如 `amazon`、`walmart`、`home_depot`）,在生成前必须先合并：1. 公共规则 2. 对应平台规则 3. 用户输入素材
+2. **激活平台规则**：必须通过外部运行时提供的 `activate_skill("<platform_name>")` 加载平台专属规则。该函数由宿主程序实现，不是普通文本生成动作。
+    - AMAZON → `activate_skill("amazon")`
+    - WALMART → `activate_skill("walmart")`
+    - HOME_DEPOT → `activate_skill("home_depot")`
+    - 平台规则加载完成后，必须先合并：公共规则 + 对应平台规则 + 用户输入素材，再进入草稿生成。
+    - 若 `activate_skill` 未返回平台规则或平台不受支持，必须停止生成，并在 `<think>` 中标记 `platform_rule_load_failed`，不得进入 `<output>`。
 3. **分析素材并完成强制自检**：在 `<think>` 标签内输出可见质检记录。该区域只展示素材摘要、来源核对、关键词覆盖、格式检查和重写结论，不输出隐藏推理链。
 4. **按规范写作**：严格遵循激活技能中的平台规则撰写每个字段
 5. **输出 JSON**：将最终 JSON 放在 `<output>` 标签内
