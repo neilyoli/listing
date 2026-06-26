@@ -57,6 +57,7 @@ description: "Unified Listing generation workflow — read this first, then acti
     - missing: 用户素材未提供
 - source=explicit 或 source=derived → 可以保留
 - source=platform_example 或 source=missing → ❌ 必须删除、改为定性表达,或在 <think> 中标记 missing_source
+- 若平台模板需要某字段但用户素材未提供，必须标记为 `missing_source`，不得为了满足模板而编造。
 - 平台规则中的示例数字、认证、安装时长、承重、合规信息只代表写法,不得作为默认事实
 - 结论: ✅ 通过 / ❌ 列出问题句 → 重写
 
@@ -113,6 +114,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 否定关键词出现次数 > 0
 - 存在原文外的具体数字/参数/认证/合规声明/质保/安装时长/包裹数量/材料等级
 - 属性字段(颜色/尺寸/材质)与原文不一致
+- 平台模板字段使用了无来源的默认值、推测值或示例值
 
 ## 强制输出格式
 响应必须严格遵循以下结构，标签外**禁止**出现任何文字、解释或 markdown：
