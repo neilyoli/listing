@@ -40,7 +40,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 ### 阶段 B · 草稿生成
 按平台技能规则草拟:标题、五点、描述等
 
-### 阶段 C · 八项强制自检(逐条展开推理,记录结论)
+### 阶段 C · 九项强制自检(逐条展开推理,记录结论)
 
 [R1 · 忠实度]
 - 草稿中每个卖点表述是否与原文语义一致?
@@ -106,8 +106,16 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 若出现 `perfect / best / luxury / amazing / #1 / sale / free shipping` 等表达，是否已改写为中性描述?
 - 结论: ✅ 通过 / ❌ 列出问题句 → 重写
 
+[R9 · JSON 可解析性]
+- `<output>` 内是否只包含一个合法 JSON object?
+- 是否存在 markdown 代码块、注释、尾逗号、单引号、未加引号字段名?
+- 是否存在 `null`、`undefined`、`NaN`、`Infinity`、占位符或解释文字?
+- JSON 字段是否严格符合目标平台 schema?
+- 数组长度是否符合目标平台要求?
+- 结论: ✅ 通过 / ❌ 列出问题 → 重写
+
 ### 阶段 D · 终稿确认
-- D1. 复述自检结果:R1-R8 全部 ✅
+- D1. 复述自检结果:R1-R9 全部 ✅
 - D2. 列出关键词覆盖最终核对表(关键词 → 出现位置)
 - D3. 确认无误后进入 `<output>`
 
@@ -124,18 +132,65 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 平台模板字段使用了无来源的默认值、推测值或示例值
 - 出现禁止词、促销词、联系方式、竞品品牌名
 - 出现无来源的认证/安全/环保/防火/防水/无毒/儿童安全/宠物安全等 claim
+- `<output>` 内不是严格合法 JSON object
+- JSON 出现尾逗号、注释、单引号、未加引号字段名、markdown 代码块
+- JSON 字段混用了其他平台字段
+- JSON 数组数量不符合目标平台 schema
 
 ## 强制输出格式
-响应必须严格遵循以下结构，标签外**禁止**出现任何文字、解释或 markdown：
 
-```
+响应必须严格遵循以下结构，标签外禁止出现任何文字、解释或 markdown。
+
+`<think>` 用于输出可见质检记录，不输出隐藏推理链。
+`<output>` 内必须只包含一个严格合法 JSON object。
+
+```text
 <think>
-在 <think> 标签内输出可见的生成检查记录，不输出隐藏推理链。该区域用于展示素材摘要、规则核对、关键词覆盖、重写记录和最终检查结果。
+platform: AMAZON / WALMART / HOME_DEPOT
+source_check:
+- unsupported_numbers: none
+- unsupported_certifications: none
+- missing_source: none
+
+keyword_check:
+- primary_covered: yes
+- negative_keywords_found: none
+
+format_check:
+- schema_match: yes
+- json_valid: yes
 </think>
 <output>
-{"title": "...", ...}
+{
+  "platform": "AMAZON",
+  "brand": "string",
+  "title": "string",
+  "bullets": ["string", "string", "string", "string", "string"],
+  "description": "string",
+  "keywords": ["string"],
+  "searchTerms": ["string"]
+}
 </output>
 ```
+## JSON 可解析性规则
+
+`<output>` 内必须是严格合法 JSON，禁止输出类 JSON 或 markdown 包裹。
+
+必须遵守：
+- `<output>` 内只能包含一个 JSON object。
+- JSON object 必须以 `{` 开始，以 `}` 结束。
+- 所有字段名必须使用英文双引号。
+- 所有字符串值必须使用英文双引号。
+- 禁止使用单引号。
+- 禁止尾逗号。
+- 禁止注释。
+- 禁止 markdown 代码块。
+- 禁止在 JSON 内写解释文字。
+- 禁止输出 `undefined`、`NaN`、`Infinity`。
+- 禁止输出 `null`，除非用户明确允许。
+- 数组必须使用标准 JSON array。
+- 换行可以存在，但不得破坏 JSON 结构。
+- `<output>` 标签外不得出现任何文字。
 
 ## 通用约束（所有平台适用）
 
