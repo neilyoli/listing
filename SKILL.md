@@ -113,6 +113,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 
 [R9 · JSON 可解析性]
 - `<output>` 内是否只包含一个合法 JSON object?
+- `<output>` 中不得出现中文字符、中文标点或中文占位词，如“拼接”“待补充”“无”
 - 是否存在 markdown 代码块、注释、尾逗号、单引号、未加引号字段名?
 - 是否存在 `null`、`undefined`、`NaN`、`Infinity`、占位符或解释文字?
 - JSON 字段是否严格符合目标平台 schema?
@@ -137,6 +138,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - 平台模板字段使用了无来源的默认值、推测值或示例值
 - 出现禁止词、促销词、联系方式、竞品品牌名
 - 出现无来源的认证/安全/环保/防火/防水/无毒/儿童安全/宠物安全等 claim
+- `<output>` 任意字段出现中文字符或中文标点
 - `<output>` 内不是严格合法 JSON object
 - JSON 出现尾逗号、注释、单引号、未加引号字段名、markdown 代码块
 - JSON 字段混用了其他平台字段
@@ -346,6 +348,7 @@ HOME_DEPOT 字段要求：
 - 可以保留字段，但字段内容必须使用有来源的定性表达。
 - 若无法安全生成某个 claim，必须在 `<think>` 的 `missing_source` 中说明，不得在 `<output>` 中生成无来源事实。
 - 不得输出 `null`、空字符串、占位符、`N/A`、`TBD`、`unknown`。
+- 若用户素材未提供品牌或用户要求不输出品牌，`brand` 字段可省略。
 
 ### 平台数量与长度冲突处理
 
