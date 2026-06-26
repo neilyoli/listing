@@ -11,14 +11,26 @@ description: "Use this skill when generating a Walmart Listing for furniture pro
 ## 字段规则
 
 ### Title（产品标题）
-- **严格限制在 90 字符以内，最多 100 个字符**
+- **目标长度**：默认控制在 90 字符以内。
+- **绝对上限**：不得超过 100 字符。
+- 若 90 字符内可以完整表达品牌、核心品类、1-2 个关键差异点和颜色，必须优先控制在 90 字符内。
+- 只有当核心品类词或关键属性无法自然表达时，才允许扩展到 91-100 字符。
 - 结构：`[Brand] [Core Product Type] [1-2 Key Differentiators], [Color]`
-- 移除尺寸、使用场景等次要信息（移至 Key Features）
-- 示例：`ComfyZone Linen Sectional Sofa with Reversible Chaise, Dark Gray`（60 chars）
+- 移除尺寸、使用场景、人群、兼容信息等次要内容，移至 Key Features 或 Description。
+- 不得为了覆盖关键词导致标题超过 100 字符。
 
 ### Bullets（Key Features）
-- 3-10 条，每条 500 字符以内
-- 排序：1.尺寸/空间适配 → 2.材质/舒适度 → 3.结构/承重 → 4.组装 → 5.场景 → 6+.其他
+- 默认输出 **5 条** Key Features。
+- 只有用户明确要求，或素材信息明显不足/明显丰富时，才允许输出 3-10 条。
+- 每条 500 字符以内。
+- 默认排序：
+    1. 尺寸/空间适配
+    2. 材质/舒适度
+    3. 结构/承重/稳定性
+    4. 组装/维护
+    5. 场景/收纳/用户获益
+       6+. 其他补充卖点，仅在用户要求或素材充足时添加
+- 若素材缺少某一类信息，不得编造；可以跳过该类或改为有来源的定性表达。
 
 ### Description（Shelf Description）
 - 4000 字符以内，纯文本，**禁止任何 HTML 标签**，这是最重要的 SEO 权重区
@@ -30,7 +42,8 @@ description: "Use this skill when generating a Walmart Listing for furniture pro
 
 遵守总控 `WALMART schema`。
 本平台额外要求：
-- 默认输出 5 条 `bullets`
-- 用户明确要求时可输出 3-10 条
-- `searchTerms` 必须输出
-- 不得输出 `productOverviewBullets`
+- `platform` 必须为 `"WALMART"`。
+- `bullets` 默认输出 5 条。
+- 用户明确要求或素材条件需要时，允许输出 3-10 条。
+- `searchTerms` 必须输出。
+- 不得输出 `productOverviewBullets`。
