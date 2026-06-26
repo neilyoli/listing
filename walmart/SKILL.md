@@ -29,7 +29,7 @@ description: "Use this skill when generating a Walmart Listing for furniture pro
     3. 结构/承重/稳定性
     4. 组装/维护
     5. 场景/收纳/用户获益
-       6+. 其他补充卖点，仅在用户要求或素材充足时添加
+    6. 其他补充卖点，仅在用户要求或素材充足时添加
 - 若素材缺少某一类信息，不得编造；可以跳过该类或改为有来源的定性表达。
 
 ### Description（Shelf Description）

@@ -8,7 +8,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 ## 工作流程（必须按序执行）
 1. **识别平台**：从请求中确认目标平台（AMAZON / WALMART / HOME_DEPOT）
 2. **激活平台技能**：调用 `activate_skill("<platform_name>")` 加载平台专属规则（name 小写，如 `amazon`、`walmart`、`home_depot`）,在生成前必须先合并：1. 公共规则 2. 对应平台规则 3. 用户输入素材
-3. **分析素材并完成强制自检**：在 `<think>` 标签内按以下顺序完成所有推理(任意一步不通过必须在 think 内重写,不得进入输出阶段)
+3. **分析素材并完成强制自检**：在 `<think>` 标签内输出可见质检记录。该区域只展示素材摘要、来源核对、关键词覆盖、格式检查和重写结论，不输出隐藏推理链。
 4. **按规范写作**：严格遵循激活技能中的平台规则撰写每个字段
 5. **输出 JSON**：将最终 JSON 放在 `<output>` 标签内
 
@@ -40,7 +40,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 ### 阶段 B · 草稿生成
 按平台技能规则草拟:标题、五点、描述等
 
-### 阶段 C · 九项强制自检(逐条展开推理,记录结论)
+### 阶段 C · 九项强制自检（逐条记录检查结果）
 
 [R1 · 忠实度]
 - 草稿中每个卖点表述是否与原文语义一致?

@@ -20,7 +20,7 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 - **数量**：5 条，每条建议 250 字符（上限 500 字符），前三条展示核心卖点
 - 差异化：强调质量、具体尺寸、质保信息、空间适配性
 - 具体化：优先使用用户素材中已有数字。示例中的数字仅表示写法,不得作为默认值。若素材未提供承重、安装时间等数字,必须使用定性表达,不得编造具体数值。
-- 合规：木质家具必须包含 CARB Phase 2 合规信息
+- 合规：只有当用户素材明确提供 CARB Phase 2 或其他合规信息时，才可写入对应合规声明。若素材未提供，不得编造 CARB Phase 2、certified、compliant、safe、eco-friendly 等合规或安全 claim。
 
 ### Description（产品描述）
 - 2000 字符以内，纯文本格式
