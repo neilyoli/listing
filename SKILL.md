@@ -151,7 +151,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 `<think>` 用于输出可见质检记录，不输出隐藏推理链。
 `<output>` 内必须只包含一个严格合法 JSON object。
 
-```text
+```
 <think>
 platform: AMAZON / WALMART / HOME_DEPOT
 source_check:
