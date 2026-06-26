@@ -40,7 +40,7 @@ description: "Unified Listing generation workflow — read this first, then acti
 ### 阶段 B · 草稿生成
 按平台技能规则草拟:标题、五点、描述等
 
-### 阶段 C · 七项强制自检(逐条展开推理,记录结论)
+### 阶段 C · 八项强制自检(逐条展开推理,记录结论)
 
 [R1 · 忠实度]
 - 草稿中每个卖点表述是否与原文语义一致?
@@ -99,8 +99,15 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 是否避免"本产品/该商品"第三方语气?
 - ❌ 不符合 → 改写
 
+[R8 · 禁止词与合规表达]
+- 是否出现禁止词、高风险夸张词、促销词、竞品品牌名、联系方式?
+- 是否出现无来源的认证、安全、环保、防火、防水、防毒、儿童安全、宠物安全等 claim?
+- 是否对 forbidden terms 做了大小写不敏感和变体检查?
+- 若出现 `perfect / best / luxury / amazing / #1 / sale / free shipping` 等表达，是否已改写为中性描述?
+- 结论: ✅ 通过 / ❌ 列出问题句 → 重写
+
 ### 阶段 D · 终稿确认
-- D1. 复述自检结果:R1-R7 全部 ✅
+- D1. 复述自检结果:R1-R8 全部 ✅
 - D2. 列出关键词覆盖最终核对表(关键词 → 出现位置)
 - D3. 确认无误后进入 `<output>`
 
@@ -115,6 +122,8 @@ description: "Unified Listing generation workflow — read this first, then acti
 - 存在原文外的具体数字/参数/认证/合规声明/质保/安装时长/包裹数量/材料等级
 - 属性字段(颜色/尺寸/材质)与原文不一致
 - 平台模板字段使用了无来源的默认值、推测值或示例值
+- 出现禁止词、促销词、联系方式、竞品品牌名
+- 出现无来源的认证/安全/环保/防火/防水/无毒/儿童安全/宠物安全等 claim
 
 ## 强制输出格式
 响应必须严格遵循以下结构，标签外**禁止**出现任何文字、解释或 markdown：
@@ -129,11 +138,73 @@ description: "Unified Listing generation workflow — read this first, then acti
 ```
 
 ## 通用约束（所有平台适用）
+
 - **语言**：地道美式英语
 - **禁止 HTML**：不得使用任何 HTML 标签（`<p>`、`<br>`、`<b>`、`<ul>` 等）
-- **禁止夸张词**：Best, Luxury, Perfect, Amazing, #1 Seller, Best Selling
-- **禁止联系方式**：不得出现电话、邮箱、网址、二维码、竞品品牌名
+- **禁止联系方式**：不得出现电话、邮箱、网址、二维码、社交媒体账号
+- **禁止竞品品牌名**：不得出现用户素材以外的品牌名或竞品品牌名
 - **关键词**：自然嵌入正文，禁止末尾堆砌
+
+### 禁止词与高风险表达
+
+以下词语和表达必须进行大小写不敏感检查，包含变体、连字符形式和近义表达：
+
+1. 绝对化排名/销量词
+    - best
+    - best-selling
+    - bestselling
+    - #1
+    - No. 1
+    - number one
+    - top rated
+    - top seller
+    - leading
+    - unmatched
+
+2. 夸张承诺词
+    - perfect
+    - amazing
+    - ultimate
+    - must-have
+    - guaranteed
+    - flawless
+    - unbeatable
+
+3. 过度奢华/主观价值词
+    - luxury
+    - luxurious
+    - premium
+    - high-end
+    - elite
+
+4. 促销/交易词
+    - sale
+    - discount
+    - free shipping
+    - limited time
+    - deal
+    - clearance
+    - coupon
+
+5. 医疗、安全、认证类无来源词
+    - certified
+    - approved
+    - safe
+    - non-toxic
+    - eco-friendly
+    - fireproof
+    - waterproof
+    - child-safe
+    - pet-safe
+
+若用户素材明确提供认证或合规信息，可以使用准确认证名称；否则不得使用认证、批准、安全保证类表达。
+
+推荐替换:
+- perfect for → suitable for / designed for / ideal for
+- best → practical / reliable / well-suited
+- luxury / luxurious → refined / stylish / modern
+- amazing → useful / functional / attractive
+- guaranteed → designed to / made to / built for
 
 ## 统一 JSON Schema 规则
 最终 `<output>` 内必须只包含一个合法 JSON 对象。字段必须严格遵守目标平台 schema，不得混用其他平台字段。
