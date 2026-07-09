@@ -13,38 +13,69 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 ## 字段规则
 
 ### Title（产品标题）
-120 字符以内，按类目模板执行：
 
-| 类目 | 模板 |
-|------|------|
-| 电视柜 (TV Stand) | `{系列} [颜色/饰面] TV Stand Entertainment Center Fits TV's up to [英寸] with {功能}` |
-| 边桌 (Console Table) | `{系列} [长度]in. [颜色] [形状] [桌面材质] Console Table with {功能}` |
-| 储物柜 (Accent Cabinet) | `{系列} [颜色] {高度}in. Accent Cabinet Office Storage Cabinet with [层数] Shelves and {功能}` |
+* **标题模板来源**：必须读取 `<ProductInformation>` 中的 `标题模板` 字段。
+* `标题模板` 的实际内容由外部程序将 `{{titleTemplate}}` 替换后传入，生成时不得输出 `{{titleTemplate}}` 字面量。
+* Home Depot 标题必须以传入的 `标题模板` 为唯一结构依据，不再使用内置类目模板。
+* 标题必须控制在 **120 字符以内**。
+* 标题应优先保留模板中的字段顺序、固定词、单位、连接词和平台要求词。
+* 模板中的动态字段只能使用用户素材中明确提供的信息填充，不得编造、推测或使用示例值。
+* 若模板字段对应的信息缺失，必须按 `Title Template Fallback` 规则处理。
+* 若关键词覆盖与标题模板冲突，优先级为：
 
-### Title fallback examples
+    1. 平台字符上限
+    2. 用户传入标题模板
+    3. 事实准确性与属性锁定
+    4. primary 关键词自然覆盖
+    5. secondary / optional 关键词自然覆盖
+
+### Title Template Handling（标题模板处理）
+
+生成标题时必须按以下步骤执行：
+
+1. 读取 `<ProductInformation>` 中的 `标题模板`。
+2. 识别模板中的固定文本和动态字段。
+3. 固定文本必须保留，除非会导致标题超过 120 字符。
+4. 动态字段必须从用户素材中取值。
+5. 颜色、尺寸、材质、型号、数量、承重、适配尺寸、认证、系列名等字段必须与用户素材逐字符一致。
+6. 不得将平台示例、历史类目模板或常识信息作为字段默认值。
+7. 不得为了填满模板而补写无来源信息。
+8. 生成后必须检查标题是否仍符合模板顺序和 120 字符限制。
+
+### Title Template Fallback（标题模板字段缺失处理）
+
+若标题模板中的某个动态字段缺失，按以下规则处理：
+
+* 缺失字段是数字、尺寸、承重、适配尺寸、高度、长度、层数、认证、质保、安装时间等高风险事实时：必须省略该字段或删除对应短语，不得补默认值。
+* 缺失字段是颜色、材质、功能、系列名等核心属性时：优先使用用户素材中的已验证属性；若素材未提供，省略该字段。
+* 若模板中某个固定短语依赖缺失字段才能成立，例如 `Fits TV's up to [size]`，而 `[size]` 缺失，则必须删除整个短语。
+* 若模板中 `with [feature]` 的 feature 缺失，则删除 `with [feature]`，或替换为用户素材中明确提供的功能。
+* 若删除缺失字段后标题不自然，可以轻微调整连接词，但不得改变核心属性或新增事实。
+* 在 `<think>` 的 `missing_source` 中记录缺失字段。
+* `<output>` 的 `title` 中不得出现模板占位符、空括号、`N/A`、`TBD`、`unknown`、`{{titleTemplate}}` 或未替换变量。
+
+### Title Template Examples
+
+传入模板：
+`[Brand] [Color/Finish] TV Stand Entertainment Center Fits TV's up to [TV Size] with [Feature]`
 
 素材完整时：
 `ComfyZone Brown TV Stand Entertainment Center Fits TV's up to 65 in. with Storage Cabinets`
 
-素材缺少 TV 适配尺寸时：
+素材缺少 TV Size 时：
 `ComfyZone Brown TV Stand Entertainment Center with Storage Cabinets`
 
 素材只提供基础信息时：
 `ComfyZone Brown TV Stand with Storage Cabinet`
 
-### Missing Source Fallback（字段缺失处理）
+传入模板：
+`[Series] [Length] in. [Color] Console Table with [Feature]`
 
-Home Depot 标题模板中的所有字段都必须来自用户素材，不得为了套用模板而补写。
+素材缺少 Series 时：
+`42 in. Brown Console Table with Storage Shelf`
 
-若模板字段缺失，按以下规则处理：
-- `系列` 缺失：省略系列名，直接以品牌 + 核心品类开头
-- `长度/高度/英寸/层数/承重/认证/电流/LED亮度` 缺失：不得编造具体数值
-- `Fits TV's up to [英寸]` 缺失：整段省略，不得补默认尺寸
-- `with {功能}` 缺失：省略或改为素材中已有的功能
-- 若类目模板无法安全填满，使用通用安全标题结构：
-  `[Brand] [Color/Finish] [Core Product Type] with [Verified Feature]`
-- 在 `<think>` 的 `missing_source` 中记录缺失字段
-- `<output>` 中不得出现无来源字段、默认数字或推测认证
+素材缺少 Length 和 Series 时：
+`Brown Console Table with Storage Shelf`
 
 ### productOverviewBullets（三点核心描述）
 - **3 条**，每条 40-50 字符

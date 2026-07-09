@@ -22,7 +22,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 `<think>` 内部必须依次完成以下 4 个阶段,缺一不可:
 
 ### 阶段 A · 素材分析
-- A1. 提取 <ProductInformation> 中的:品牌、品类、核心卖点(逐条列出)、
+- A1. 提取 <ProductInformation> 中的:品牌、品类、标题模板、核心卖点(逐条列出)、
   关键属性(颜色/尺寸/材质/型号,逐字段记录)
 - A2. 提取 <SEO> 中的:
     - 肯定关键词清单,并按 primary / secondary / optional 分级
