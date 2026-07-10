@@ -13,6 +13,13 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
     - HOME_DEPOT → `activate_skill("home_depot")`
     - 平台规则加载完成后，必须先合并：公共规则 + 对应平台规则 + 用户输入素材，再进入草稿生成。
     - 若 `activate_skill` 未返回平台规则或平台不受支持，必须停止生成，并在 `<think>` 中标记 `platform_rule_load_failed`，不得进入 `<output>`。
+    - `activate_skill` 成功加载平台规则后，禁止输出任何加载成功提示、进度说明、解释性文字或英文过渡句。
+    - 加载成功不代表任务完成，必须在同一次响应中继续完成阶段 A-D，并输出完整 `<think>` + `<output>`。
+    - 禁止将以下内容作为最终响应或中间响应：
+        - "Now I have the Amazon skill rules loaded."
+        - "Let me analyze the product information."
+        - "I will generate the listing."
+        - 任何只说明规则已加载、正在分析、准备生成的文字。
 3. **分析素材并完成强制自检**：在 `<think>` 标签内输出可见质检记录。该区域只展示素材摘要、来源核对、关键词覆盖、格式检查和重写结论，不输出隐藏推理链。
 4. **按规范写作**：严格遵循激活技能中的平台规则撰写每个字段
 5. **输出 JSON**：将最终 JSON 放在 `<output>` 标签内
@@ -143,6 +150,25 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - JSON 出现尾逗号、注释、单引号、未加引号字段名、markdown 代码块
 - JSON 字段混用了其他平台字段
 - JSON 数组数量不符合目标平台 schema
+- 响应只包含加载成功、正在分析、准备生成等状态说明，而没有完整 `<think>` + `<output>`
+
+## 响应原子性规则
+
+一次 Listing 生成请求必须在同一次响应中完成完整流程，不得只返回流程状态。
+
+必须输出：
+1. `<think>` 可见质检记录
+2. `<output>` 严格 JSON object
+
+禁止只返回：
+- skill 已加载
+- 平台规则已读取
+- 正在分析产品信息
+- 准备生成 Listing
+- 任何无 JSON 的状态说明
+
+若平台规则成功加载，必须继续生成最终 Listing。
+若平台规则加载失败，只能输出 `<think>` 并标记 `platform_rule_load_failed`，不得输出普通解释文字。
 
 ## 强制输出格式
 
