@@ -26,8 +26,9 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
     1. 平台字符上限
     2. 用户传入标题模板
     3. 事实准确性与属性锁定
-    4. primary 关键词自然覆盖
-    5. secondary / optional 关键词自然覆盖
+    4. 用户传入标题模板
+    5. primary 关键词自然覆盖
+    6. secondary / optional 关键词自然覆盖
 
 ### Title Template Handling（标题模板处理）
 
@@ -36,11 +37,12 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 1. 读取 `<ProductInformation>` 中的 `标题模板`。
 2. 识别模板中的固定文本和动态字段。
 3. 固定文本必须保留，除非会导致标题超过 120 字符。
-4. 动态字段必须从用户素材中取值。
-5. 颜色、尺寸、材质、型号、数量、承重、适配尺寸、认证、系列名等字段必须与用户素材逐字符一致。
-6. 不得将平台示例、历史类目模板或常识信息作为字段默认值。
-7. 不得为了填满模板而补写无来源信息。
-8. 生成后必须检查标题是否仍符合模板顺序和 120 字符限制。
+4. 若标题模板中的固定文本与用户素材事实冲突，必须以用户素材为准，并在 `<think>` 的 `template_conflict` 中记录冲突，不得在 `<output>` 中保留错误 claim。
+5. 动态字段必须从用户素材中取值。
+6. 颜色、尺寸、材质、型号、数量、承重、适配尺寸、认证、系列名等字段必须与用户素材逐字符一致。
+7. 不得将平台示例、历史类目模板或常识信息作为字段默认值。
+8. 不得为了填满模板而补写无来源信息。
+9. 生成后必须检查标题是否仍符合模板顺序和 120 字符限制。
 
 ### Title Template Fallback（标题模板字段缺失处理）
 
