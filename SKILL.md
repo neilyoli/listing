@@ -118,7 +118,25 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - 若出现 `perfect / best / luxury / amazing / #1 / sale / free shipping` 等表达，是否已改写为中性描述?
 - 结论: ✅ 通过 / ❌ 列出问题句 → 重写
 
-[R9 · JSON 可解析性]
+[R9 · JSON 与结构标签可解析性]
+- 整个响应中必须且只能出现以下 4 个结构标签:
+    - 一个 `<think>`
+    - 一个 `</think>`
+    - 一个 `<output>`
+    - 一个 `</output>`
+- `<think>` 内容中禁止出现以下字面量:
+    - `<think>`
+    - `</think>`
+    - `<output>`
+    - `</output>`
+- `<output>` 的 JSON 字符串值中也禁止出现以上结构标签字面量。
+- 如果需要引用记录区域，只能使用:
+    - 可见质检记录
+    - final_json
+    - output_json
+    - template_conflict
+    - missing_source
+- 禁止在 `<think>` 中复述包含结构标签的规则原文。
 - `<output>` 内是否只包含一个合法 JSON object?
 - `<output>` 中不得出现中文字符、中文标点或中文占位词，如“拼接”“待补充”“无”
 - 是否存在 markdown 代码块、注释、尾逗号、单引号、未加引号字段名?
@@ -130,7 +148,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 ### 阶段 D · 终稿确认
 - D1. 复述自检结果:R1-R9 全部 ✅
 - D2. 列出关键词覆盖最终核对表(关键词 → 出现位置)
-- D3. 确认无误后进入 `<output>`
+- D3. 确认无误后生成最终 JSON
 
 
 ## 触发重写的硬性条件(任意一条命中 → 必须在 <think> 内重写,不得进入 output)
@@ -151,6 +169,8 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - JSON 字段混用了其他平台字段
 - JSON 数组数量不符合目标平台 schema
 - 响应只包含加载成功、正在分析、准备生成等状态说明，而没有完整 `<think>` + `<output>`
+- `<think>` 内容中出现 `<think>`、`</think>`、`<output>`、`</output>` 字面量
+- 整个响应中 `<think>` / `</think>` / `<output>` / `</output>` 任一结构标签出现次数不等于 1
 
 ## 响应原子性规则
 
@@ -169,6 +189,19 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 
 若平台规则成功加载，必须继续生成最终 Listing。
 若平台规则加载失败，只能输出 `<think>` 并标记 `platform_rule_load_failed`，不得输出普通解释文字。
+
+## 结构标签唯一性规则
+
+`<think>` 和 `<output>` 是解析器使用的结构标签，不是普通文本。
+
+必须遵守:
+- 整个响应只能有一组 `<think>...</think>`。
+- 整个响应只能有一组 `<output>...</output>`。
+- `<think>` 内容中不得出现 `<think>`、`</think>`、`<output>`、`</output>` 字面量。
+- `<output>` 的 JSON 字符串值中也不得出现 `<think>`、`</think>`、`<output>`、`</output>` 字面量。
+- 不得在可见质检记录中复制或复述包含结构标签的规则原文。
+- 如需说明记录位置，使用 `visible_check_record`、`template_conflict`、`missing_source`、`final_json` 等普通字段名。
+- 若生成内容中出现额外结构标签，必须重写后再输出。
 
 ## 强制输出格式
 

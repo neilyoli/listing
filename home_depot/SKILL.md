@@ -37,7 +37,7 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 1. 读取 `<ProductInformation>` 中的 `标题模板`。
 2. 识别模板中的固定文本和动态字段。
 3. 固定文本必须保留，除非会导致标题超过 120 字符。
-4. 若标题模板中的固定文本与用户素材事实冲突，必须以用户素材为准，并在 `<think>` 的 `template_conflict` 中记录冲突，不得在 `<output>` 中保留错误 claim。
+4. 若标题模板中的固定文本与用户素材事实冲突，必须以用户素材为准，并在可见质检记录的 `template_conflict` 字段中记录冲突，最终 JSON 中不得保留错误 claim。
 5. 动态字段必须从用户素材中取值。
 6. 颜色、尺寸、材质、型号、数量、承重、适配尺寸、认证、系列名等字段必须与用户素材逐字符一致。
 7. 不得将平台示例、历史类目模板或常识信息作为字段默认值。
@@ -53,8 +53,8 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 * 若模板中某个固定短语依赖缺失字段才能成立，例如 `Fits TV's up to [size]`，而 `[size]` 缺失，则必须删除整个短语。
 * 若模板中 `with [feature]` 的 feature 缺失，则删除 `with [feature]`，或替换为用户素材中明确提供的功能。
 * 若删除缺失字段后标题不自然，可以轻微调整连接词，但不得改变核心属性或新增事实。
-* 在 `<think>` 的 `missing_source` 中记录缺失字段。
-* `<output>` 的 `title` 中不得出现模板占位符、空括号、`N/A`、`TBD`、`unknown`、`{{titleTemplate}}` 或未替换变量。
+* 在可见质检记录的 `missing_source` 字段中记录缺失字段。
+* 最终 JSON 的 `title` 字段中不得出现模板占位符、空括号、`N/A`、`TBD`、`unknown`、`{{titleTemplate}}` 或未替换变量。
 
 ### Title Template Examples
 
