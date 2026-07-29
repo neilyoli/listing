@@ -198,6 +198,7 @@ format_check:
   "platform": "AMAZON",
   "brand": "string",
   "title": "string",
+  "itemHighlights": "string",
   "bullets": ["string", "string", "string", "string", "string"],
   "description": "string",
   "keywords": ["string"],
@@ -318,6 +319,7 @@ format_check:
 "platform": "AMAZON",
 "brand": "string",
 "title": "string",
+"itemHighlights": "string",
 "bullets": ["string", "string", "string", "string", "string"],
 "description": "string",
 "keywords": ["string"],
@@ -325,6 +327,7 @@ format_check:
 }
 
 AMAZON 字段要求：
+- `itemHighlights` 必须输出，且遵守 Amazon 专属规则中的字符上限
 - `bullets` 必须正好 5 条
 - `searchTerms` 必须输出，合计不超过 250 bytes
 - 不得输出 `productOverviewBullets`
