@@ -119,26 +119,8 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - 结论: ✅ 通过 / ❌ 列出问题句 → 重写
 
 [R9 · JSON 与结构标签可解析性]
-- 整个响应中必须且只能出现以下 4 个结构标签:
-    - 一个 `<think>`
-    - 一个 `</think>`
-    - 一个 `<output>`
-    - 一个 `</output>`
-- `<think>` 内容中禁止出现以下字面量:
-    - `<think>`
-    - `</think>`
-    - `<output>`
-    - `</output>`
-- `<output>` 的 JSON 字符串值中也禁止出现以上结构标签字面量。
-- 如果需要引用记录区域，只能使用:
-    - 可见质检记录
-    - final_json
-    - output_json
-    - template_conflict
-    - missing_source
-- 禁止在 `<think>` 中复述包含结构标签的规则原文。
-- `<output>` 内是否只包含一个合法 JSON object?
-- `<output>` 中不得出现中文字符、中文标点或中文占位词，如“拼接”“待补充”“无”
+- `output` 内是否只包含一个合法 JSON object?
+- `output` 中不得出现中文字符、中文标点或中文占位词，如“拼接”“待补充”“无”
 - 是否存在 markdown 代码块、注释、尾逗号、单引号、未加引号字段名?
 - 是否存在 `null`、`undefined`、`NaN`、`Infinity`、占位符或解释文字?
 - JSON 字段是否严格符合目标平台 schema?
@@ -163,15 +145,15 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - 平台模板字段使用了无来源的默认值、推测值或示例值
 - 出现禁止词、促销词、联系方式、竞品品牌名
 - 出现无来源的认证/安全/环保/防火/防水/无毒/儿童安全/宠物安全等 claim
-- `<output>` 任意字段出现中文字符或中文标点
-- `<output>` 内不是严格合法 JSON object
+- `output` 任意字段出现中文字符或中文标点
+- `output` 内不是严格合法 JSON object
 - JSON 出现尾逗号、注释、单引号、未加引号字段名、markdown 代码块
 - JSON 字段混用了其他平台字段
 - JSON 数组数量不符合目标平台 schema
 - 响应只包含加载成功、正在分析、准备生成等状态说明，而没有完整 `<think>` + `<output>`
 - `<think>` 内容中出现 `<think>`、`</think>`、`<output>`、`</output>` 字面量
 - 整个响应中 `<think>` / `</think>` / `<output>` / `</output>` 任一结构标签出现次数不等于 1
-
+- 禁止在 `<think>` 中复述包含结构标签的规则原文。
 ## 响应原子性规则
 
 一次 Listing 生成请求必须在同一次响应中完成完整流程，不得只返回流程状态。
