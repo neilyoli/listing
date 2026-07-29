@@ -30,11 +30,15 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 - 超长时必须压缩语义，不得截断单词
 
 ### Bullets（五点描述）
-- **数量**：5 条，每条建议围绕一个核心卖点展开
-- 差异化：强调质量、具体尺寸、质保信息、空间适配性
+- **数量**：正好 5 条，前三条优先展示最重要的核心卖点
+- **内容结构**：每条只围绕一个主要特性展开，并说明该特性带来的用户收益；避免在同一条中堆叠多个无关卖点
+- **长度目标**：建议每条 120-220 字符；默认保守上限为 250 字符
+- **类目优先**：若实时 Amazon Product Type Definition、类目模板或编辑页面给出不同上限，以更严格的上限为准，不得假定所有类目均允许 500 字符
+- **简洁性**：不得为了达到目标长度重复关键词、重复标题或加入低价值修饰语
+- 差异化：强调有来源的材质、结构、具体尺寸、空间适配性和功能信息
 - 具体化：优先使用用户素材中已有数字。示例中的数字仅表示写法,不得作为默认值。若素材未提供承重、安装时间等数字,必须使用定性表达,不得编造具体数值。
 - 合规：只有当用户素材明确提供 CARB Phase 2 或其他合规信息时，才可写入对应合规声明。若素材未提供，不得编造 CARB Phase 2、certified、compliant、safe、eco-friendly 等合规或安全 claim。
-- 每条 bullet 句末不得使用句号、分号、感叹号等收尾标点
+- 每条 bullet 使用句子片段表达，首字母大写，句末不得使用句号、分号、感叹号等收尾标点
 
 ### Description（产品描述）
 - 2000 字符以内，纯文本格式
@@ -55,5 +59,6 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 - `title` 必须 <=75 字符
 - `itemHighlights` 必须输出，且 <=125 字符
 - `bullets` 正好 5 条
+- 每条 `bullets` 默认 <=250 字符；若类目规则更严格，以类目规则为准
 - `searchTerms` 必须输出，合计不超过 250 bytes
 - 不得输出 `productOverviewBullets`
