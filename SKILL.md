@@ -127,6 +127,51 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - 数组长度是否符合目标平台要求?
 - 结论: ✅ 通过 / ❌ 列出问题 → 重写
 
+[R10 · 字段长度与字节硬校验]
+
+生成终稿后，必须对所有受限字段计算实际长度。
+
+AMAZON:
+- title: chars <= 75
+- itemHighlights: chars <= 125
+- bullets[*]: chars <= 250
+- description: chars <= 2000
+- searchTerms joined by one space: UTF-8 bytes <= 250
+
+WALMART:
+- title: chars <= 100
+- bullets[*]: chars <= 500
+- description: chars <= 4000
+
+HOME_DEPOT:
+- title: chars <= 120
+- productOverviewBullets[*]: chars <= 50
+- bullets[*]: chars <= 250
+- description: chars <= 1000
+- description 中换行数量必须为 0
+
+必须在 visible_check_record 中记录：
+
+length_check:
+- field: title
+  metric: chars
+  actual: 72
+  max: 75
+  pass: true
+
+数组字段必须逐条记录，例如 bullets[0]、bullets[1]。
+
+任一字段 actual > max：
+1. 只重写违规字段
+2. 删除重复表达、次要关键词、低价值修饰语和重复场景
+3. 不得直接截断单词
+4. 重写后重新计算
+5. 未重新获得实际计数值前不得进入 final_json
+
+结论：
+- 所有字段通过：✅
+- 任一字段超限或无法确认实际长度：❌，禁止输出
+
 ### 阶段 D · 终稿确认
 - D1. 复述自检结果:R1-R9 全部 ✅
 - D2. 列出关键词覆盖最终核对表(关键词 → 出现位置)
@@ -136,6 +181,10 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 ## 触发重写的硬性条件(任意一条命中 → 必须在 <think> 内重写,不得进入 output)
 
 - 任意一项规则自检结果为 ❌
+- 任意受限字段实际字符数超过平台硬性上限
+- 任意 bytes 字段超过 UTF-8 字节上限
+- 未记录受限字段的 actual / max / pass
+- 使用估算值、约数或“看起来符合”代替实际长度
 - primary 关键词未 100% 覆盖
 - secondary 关键词覆盖严重不足且存在自然嵌入空间
 - 为覆盖关键词导致标题超长、语义不通、重复堆砌
@@ -405,3 +454,21 @@ HOME_DEPOT 字段要求：
     3. 标题可读性
     4. primary 关键词覆盖
     5. secondary / optional 关键词覆盖
+
+## 长度计算统一标准
+
+所有长度检查必须针对最终 JSON 中解码后的字符串值执行，不计算 JSON
+字段名、双引号、反斜杠转义或结构字符。
+
+在计数前必须执行：
+1. 删除字符串首尾空白
+2. 将连续空格、制表符和换行统一为一个空格
+3. 使用规范化后的最终字符串进入 JSON
+
+计数方式：
+- chars：按 Unicode code point 计数，空格和标点均计入
+- bytes：按 UTF-8 编码后的实际字节数计数
+- 数组字段：逐个数组元素独立计数
+- searchTerms：先删除空元素，再使用单个空格拼接，计算拼接结果的 UTF-8 bytes
+
+禁止凭感觉判断长度。每个受限字段必须记录实际计数值。

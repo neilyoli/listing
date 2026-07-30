@@ -38,6 +38,12 @@ description: "Use this skill when generating a Walmart Listing for furniture pro
 ### 合规红线（Forbidden）
 - 大小写：Title case 或 Sentence case，Key Features 不需要首词全大写
 
+## Walmart 专属覆盖
+- Walmart Title 规则覆盖总控 R5 的通用标题结构
+- 标题不得因为总控中的场景、人群或多卖点要求超过 100 字符
+- 总控 R6 适用于 Key Features 的内容质量，但不得强制每条同时写入完整痛点、
+  方案和获益三段式
+
 ## Output Schema
 
 遵守总控 `WALMART schema`。
