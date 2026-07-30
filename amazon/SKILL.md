@@ -43,9 +43,13 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 - **长度目标**：建议每条 120-220 字符；默认保守上限为 250 字符
 - **类目优先**：若实时 Amazon Product Type Definition、类目模板或编辑页面给出不同上限，以更严格的上限为准，不得假定所有类目均允许 500 字符
 - **简洁性**：不得为了达到目标长度重复关键词、重复标题或加入低价值修饰语
-- 差异化：强调有来源的材质、结构、具体尺寸、空间适配性和功能信息
-- 具体化：优先使用用户素材中已有数字。示例中的数字仅表示写法,不得作为默认值。若素材未提供承重、安装时间等数字,必须使用定性表达,不得编造具体数值。
-- 合规：只有当用户素材明确提供 CARB Phase 2 或其他合规信息时，才可写入对应合规声明。若素材未提供，不得编造 CARB Phase 2、certified、compliant、safe、eco-friendly 等合规或安全 claim。
+- **差异化**：强调有来源的材质、结构、具体尺寸、空间适配性和功能信息
+- **具体化**：优先使用用户素材中已有数字。示例中的数字仅表示写法,不得作为默认值。若素材未提供承重、安装时间等数字,必须使用定性表达,不得编造具体数值。
+- **合规**：只有当用户素材明确提供 CARB Phase 2 或其他合规信息时，才可写入对应合规声明。若素材未提供，不得编造 CARB Phase 2、certified、compliant、safe、eco-friendly 等合规或安全 claim。
+- **小标题规则**：允许每条 bullet 使用简短功能型小标题提升扫描效率，格式为 `Subheading: 内容` 或 `Subheading - 内容`
+- 小标题必须概括该条核心卖点，不得堆砌关键词，不得使用促销词或绝对化表达
+- 小标题计入 bullet 总字符长度限制
+- 五条 bullet 的小标题格式必须保持一致
 - 每条 bullet 使用句子片段表达，首字母大写，句末不得使用句号、分号、感叹号等收尾标点
 
 ### Description（产品描述）
@@ -67,6 +71,7 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 - Item Highlights 是否 <=125 字符，包括空格和标点
 - Item Highlights 中的事实是否均有 explicit 或 derived 来源
 - Title 与 Item Highlights 是否存在机械重复或单词截断
+- Bullet 小标题是否简洁、统一格式且未引入违规表达
 - 任一检查不通过时必须重写对应字段，不得进入 `<output>`
 
 ## Output Schema
