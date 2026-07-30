@@ -52,7 +52,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 ### 阶段 B · 草稿生成
 按平台技能规则草拟:标题、五点、描述等
 
-### 阶段 C · 九项强制自检（逐条记录检查结果）
+### 阶段 C · 十项强制自检（逐条记录检查结果）
 
 [R1 · 忠实度]
 - 草稿中每个卖点表述是否与原文语义一致?
@@ -130,6 +130,13 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 [R10 · 字段长度与字节硬校验]
 
 生成终稿后，必须对所有受限字段计算实际长度。
+语言模型不得自行计算、估算或声明任何字符串的字符数或 UTF-8 bytes。
+语言模型不得自行填写 actual、bytes 或 pass。
+以下内容均视为无效校验：
+- 模型直接声称“字符数为 120”
+- 模型通过目测判断符合长度
+- 模型自行填写 actual、bytes 或 pass
+- 未调用确定性校验器便声明 R10 通过
 
 AMAZON:
 - title: chars <= 75
@@ -150,17 +157,6 @@ HOME_DEPOT:
 - description: chars <= 1000
 - description 中换行数量必须为 0
 
-必须在 visible_check_record 中记录：
-
-length_check:
-- field: title
-  metric: chars
-  actual: 72
-  max: 75
-  pass: true
-
-数组字段必须逐条记录，例如 bullets[0]、bullets[1]。
-
 任一字段 actual > max：
 1. 只重写违规字段
 2. 删除重复表达、次要关键词、低价值修饰语和重复场景
@@ -173,7 +169,7 @@ length_check:
 - 任一字段超限或无法确认实际长度：❌，禁止输出
 
 ### 阶段 D · 终稿确认
-- D1. 复述自检结果:R1-R9 全部 ✅
+- D1. 复述自检结果:R1-R10 全部 ✅
 - D2. 列出关键词覆盖最终核对表(关键词 → 出现位置)
 - D3. 确认无误后生成最终 JSON
 
