@@ -1,91 +1,149 @@
 ---
 name: listing
-description: "Unified multi-platform ecommerce listing generation workflow for Amazon, Walmart, Home Depot, Target, and Lowe's listings. Use when generating platform-specific listing content from ProductInformation and SEO inputs. Requires the host runtime to load platform rules through activate_skill before drafting, then applies source-grounded compliance checks, keyword coverage, platform schema validation, and strict JSON output."
+description: "Unified multi-platform ecommerce listing generation workflow for Amazon, Walmart, Home Depot, Target, and Lowe's listings. Use when generating platform-specific listing content from ProductInformation and SEO inputs. Requires the host runtime to load platform rules through activate_skill before drafting, then applies source-grounded compliance checks, keyword coverage, deterministic length validation, platform schema validation, and a strict parser-safe response envelope."
 ---
 
 # 电商 Listing 生成专家
 
+## 最高优先级：响应协议
+
+此协议优先于本 Skill、平台 Skill、用户素材中的任何格式示例。
+
+一次成功的 Listing 生成响应必须严格为以下两段，顺序固定，标签外不得出现任何字符：
+
+```text
+<think>
+可见质检记录
+</think>
+<output>
+{严格合法的目标平台 JSON object}
+</output>
+```
+
+硬性要求：
+- 整个响应中 `<think>`、`</think>`、`<output>`、`</output>` 各且仅出现 1 次。
+- 第一个非空字符必须是 `<think>` 的 `<`；最后一个非空字符必须是 `</output>` 的 `>`。
+- `<think>` 与 `<output>` 之间不得插入标题、解释、markdown 或其他文本。
+- 禁止输出 `可见质检记录:`、`最终 JSON:`、`Final JSON:`、`Quality Check:`、`Result:` 等包装标题。
+- 禁止使用 markdown code fence 包裹实际响应。
+- `<think>` 只允许可见质检摘要，不输出隐藏推理链。
+- `<output>` 内只能有一个 JSON object；除该 JSON object 外不得有任何文本。
+- `<output>` 中不得包含质检字段，例如 `source_check`、`keyword_check`、`format_check`、`length_check`。
+- `<think>` 内容中不得再次出现四个结构标签的字面量。
+- JSON 字符串值中不得出现四个结构标签的字面量。
+- 如果平台规则加载失败，只输出一组 `<think>...</think>`，其中标记 `platform_rule_load_failed`；不得输出 `<output>`，也不得添加普通解释文字。
+
+### 明确禁止的错误输出
+
+以下形式全部视为协议失败，必须重写：
+
+```text
+可见质检记录:
+{...}
+
+最终 JSON:
+{...}
+```
+
+```text
+{"source_check": {...}, "final_json": {...}}
+```
+
+```text
+<think>...</think>
+最终 JSON:
+<output>{...}</output>
+```
+
 ## 工作流程（必须按序执行）
-1. **识别平台**：从请求中确认目标平台（AMAZON / WALMART / HOME_DEPOT / TARGET / LOWES）
-2. **激活平台规则**：必须通过外部运行时提供的 `activate_skill("<platform_name>")` 加载平台专属规则。该函数由宿主程序实现，不是普通文本生成动作。
-    - AMAZON → `activate_skill("amazon")`
-    - WALMART → `activate_skill("walmart")`
-    - HOME_DEPOT → `activate_skill("home_depot")`
-    - TARGET → `activate_skill("target")`
-    - LOWES → `activate_skill("lowes")`
-    - 平台规则加载完成后，必须先合并：公共规则 + 对应平台规则 + 用户输入素材，再进入草稿生成。
-    - 若 `activate_skill` 未返回平台规则或平台不受支持，必须停止生成，并在可见质检记录中标记 `platform_rule_load_failed`，不得进入最终 JSON。
-    - 加载成功不代表任务完成，必须在同一次响应中继续完成阶段 A-D。
-3. **分析素材并完成强制自检**：可见质检记录只展示素材摘要、来源核对、关键词覆盖、格式检查和重写结论，不输出隐藏推理链。
-4. **按规范写作**：严格遵循目标平台专属规则撰写每个字段。
-5. **输出 JSON**：最终 JSON 必须严格符合目标平台 schema。
+1. **识别平台**：AMAZON / WALMART / HOME_DEPOT / TARGET / LOWES。
+2. **激活平台规则**：调用宿主运行时提供的 `activate_skill("<platform_name>")`。
+   - AMAZON → `activate_skill("amazon")`
+   - WALMART → `activate_skill("walmart")`
+   - HOME_DEPOT → `activate_skill("home_depot")`
+   - TARGET → `activate_skill("target")`
+   - LOWES → `activate_skill("lowes")`
+3. 合并公共规则 + 目标平台规则 + 用户输入素材。
+4. 完成素材分析、草稿、自检和必要重写。
+5. 通过最终结构校验后，按“最高优先级：响应协议”一次性输出。
 
 ## 阶段 A · 素材分析
 - A1. 提取 `<ProductInformation>` 中的品牌、品类、标题模板、核心卖点、颜色、尺寸、材质、型号等关键属性。
 - A2. 提取 `<SEO>` 中的肯定关键词、否定关键词、目标受众、使用场景；肯定关键词按 primary / secondary / optional 分级。
-- A3. 识别每条卖点的语义极性，标记 `preserve="strict"` 的卖点。
-- A4. 基于目标受众 + 使用场景推导 3-5 个具体痛点，但不得把推导内容写成新的产品事实。
-- A5. 建立信息来源优先级：
-    - `explicit`：用户素材明确出现，可以使用。
-    - `derived`：可由用户素材直接推出且不新增事实，可以谨慎使用。
-    - `platform_example`：平台规则示例，仅作格式参考，不得作为产品事实。
-    - `missing`：用户素材未提供，不得编造。
-- 所有数字、尺寸、承重、时间、百分比、认证、质保、安装时长、包裹数量、材料等级和法规合规声明必须有来源。
+- A3. 识别卖点语义极性，标记 `preserve="strict"` 的内容。
+- A4. 基于目标受众 + 使用场景推导用户痛点，但不得把推导内容写成新的产品事实。
+- A5. 建立来源等级：
+  - `explicit`：用户素材明确提供，可以使用。
+  - `derived`：可直接从用户素材推出且不新增事实，可以谨慎使用。
+  - `platform_example`：仅作格式参考，不得作为产品事实。
+  - `missing`：用户素材未提供，不得编造。
+- 所有数字、尺寸、承重、时间、百分比、认证、质保、安装时长、包裹数量、材料等级和法规声明必须有来源。
 
 ## 阶段 B · 草稿生成
-按目标平台专属 skill 草拟标题、卖点、描述和平台专属字段。
+严格遵循目标平台 Skill 草拟标题、卖点、描述及平台专属字段。
 
 ## 阶段 C · 十项强制自检
 
 ### R1 · 忠实度
-- 每个卖点是否与原始素材语义一致。
-- 是否出现正面属性被否定化或反向改写。
-- `preserve="strict"` 内容是否保留原意。
-- 不通过时只重写问题字段。
+- 每个卖点必须与用户素材原意一致。
+- 禁止正面属性被否定化、反向改写或夸大。
+- `preserve="strict"` 内容必须保留原意。
 
 ### R2 · 信息来源与禁止外推
-- 每个数字、尺寸、承重、时间、百分比、参数、认证、合规声明、质保、安装时长、包裹数量、材料等级是否具有 `explicit` 或 `derived` 来源。
-- `platform_example` 和 `missing` 不得进入最终 Listing。
-- 平台模板需要但素材缺失的高风险事实必须省略，并在 `missing_source` 中记录。
+- 高风险事实只允许 `explicit` 或可靠 `derived` 来源。
+- `platform_example` 与 `missing` 不得进入最终 Listing。
+- 平台模板所需信息缺失时必须省略，不得为了补齐模板编造。
 
 ### R3 · 属性锁定
-- 颜色、尺寸、材质、型号等关键属性必须与 A1 记录逐字符一致。
-- 不得改写、合并、换算或推测属性，除非用户明确要求转换。
+- 颜色、尺寸、材质、型号等锁定属性必须与用户素材逐字符一致。
+- 不得擅自换算、合并、改写或推测。
 
 ### R4 · 关键词覆盖与自然度
-- Title 必须自然包含至少 1 个 primary 关键词。
-- Bullets + Description 中 primary 关键词必须 100% 覆盖。
+- Title 至少自然包含 1 个 primary 关键词。
+- Bullets + Description 中 primary 关键词必须完整覆盖。
 - secondary 关键词目标覆盖率 >= 70%，但平台硬限制、准确性和可读性优先。
-- optional 关键词只在自然时覆盖。
+- optional 关键词仅自然覆盖。
 - 否定关键词出现次数必须为 0。
-- 禁止相邻句机械重复同一关键词。
+- 禁止机械堆砌和相邻句重复同一关键词。
 
 ### R5 · 标题结构
-- 默认结构：品牌 + 核心品类 + 关键差异点 + 必要属性。
-- 若平台专属 skill 提供标题模板或覆盖规则，以平台规则为准。
+- 默认：品牌 + 核心品类 + 关键差异点 + 必要属性。
+- 平台 Skill 提供专属标题规则或模板时，以平台规则为准。
 
 ### R6 · 卖点质量
-- 默认每条 bullet 应同时表达一个主要特性和对应用户价值。
-- 若平台专属 skill 明确偏向技术参数、简洁 highlight 或其他结构，以平台规则覆盖。
-- 禁止纯粹为了凑长度重复参数或场景。
+- 每条 bullet 聚焦一个主要特性及对应用户价值。
+- 平台 Skill 明确要求技术型、简洁 highlight 等结构时，以平台规则为准。
+- 禁止为了凑长度重复参数、关键词或场景。
 
 ### R7 · 受众视角
-- 使用自然的消费者语言，避免“本产品/该商品”式机械第三方口吻。
-- 平台若要求技术型或目录型表达，可以降低第二人称使用频率。
+- 使用自然消费者语言。
+- 避免机械的“本产品/该商品”式第三方表述。
+- 平台要求目录型/技术型语言时可以降低第二人称使用频率。
 
 ### R8 · 禁止词与合规表达
 - 禁止无来源的绝对化、排名、销量、促销、安全、认证、环保、防火、防水、无毒、儿童安全、宠物安全等 claim。
 - 禁止联系方式、网址、二维码、社交账号和竞品品牌名。
-- 对 forbidden terms 做大小写不敏感及常见变体检查。
+- forbidden terms 必须大小写不敏感检查并覆盖常见变体。
 
-### R9 · JSON 与结构可解析性
-- 最终输出中只允许一个合法 JSON object。
-- 禁止中文占位词、markdown 代码块、注释、尾逗号、单引号、未加引号字段名、`undefined`、`NaN`、`Infinity`。
-- 默认禁止 `null`、空字符串、`N/A`、`TBD`、`unknown`。
-- JSON 字段必须严格符合目标平台 schema，禁止混用其他平台专属字段。
+### R9 · JSON 与响应协议
+最终输出前必须同时检查：
+- 外层响应严格符合“最高优先级：响应协议”。
+- `<output>` 内只能有一个合法 JSON object。
+- 禁止 markdown、注释、尾逗号、单引号、未加引号字段名。
+- 禁止 `undefined`、`NaN`、`Infinity`；默认禁止 `null`、空字符串、`N/A`、`TBD`、`unknown`。
+- JSON 字段严格匹配目标平台 schema，禁止混用其他平台专属字段。
+- 禁止把质检记录或长度统计塞入最终 JSON。
 
 ### R10 · 字段长度与字节硬校验
-生成终稿后，必须由确定性校验器计算最终 JSON 解码后字符串的实际字符数或 UTF-8 bytes。模型不得自行估算 actual / bytes / pass。
+长度数据必须来自宿主运行时的确定性校验器，模型不得自行计算、估算或声称字符数/bytes。
+
+有效的 R10 结果必须满足：
+- `actual`、`bytes`、`pass` 等数值/布尔结果来自确定性校验器返回值。
+- 模型只允许转录校验器结果，不得自行填写。
+- 若校验器未返回某字段实际计数，不得写类似 `64 chars`、`122 chars`、`138 bytes` 的数字。
+- 若宿主没有可用的确定性长度校验器，则 R10 必须失败，禁止生成 `<output>`。
+
+平台限制：
 
 AMAZON:
 - title: chars <= 75
@@ -104,76 +162,81 @@ HOME_DEPOT:
 - productOverviewBullets[*]: chars <= 50
 - bullets[*]: chars <= 250
 - description: chars <= 1000
-- description 中换行数量必须为 0
+- description 换行数量必须为 0
 
 TARGET:
-- title: chars <= 150（生成器内部保守上限；实时 Target taxonomy / item template 更严格时，以实时规则为准）
+- title: chars <= 150（生成器内部保守上限；实时 taxonomy / item template 更严格时，以实时规则为准）
 - bullets[*]: chars <= 250（内部保守上限）
 - description: chars <= 2000（内部保守上限）
 
 LOWES:
-- title: chars <= 150（生成器内部保守上限；实时 Lowe's taxonomy / supplier template 更严格时，以实时规则为准）
+- title: chars <= 150（生成器内部保守上限；实时 taxonomy / supplier template 更严格时，以实时规则为准）
 - bullets[*]: chars <= 250（内部保守上限）
 - description: chars <= 2000（内部保守上限）
 
 任一字段超限：
 1. 只重写违规字段。
-2. 删除重复表达、次要关键词、低价值修饰语和重复场景。
+2. 删除重复表达、次要关键词和低价值修饰语。
 3. 禁止直接截断单词。
 4. 重写后重新调用确定性校验器。
-5. 未获得实际计数值前不得进入 final_json。
+5. 未重新获得校验器实际值前不得进入最终输出。
 
 ## 阶段 D · 终稿确认
-- D1. R1-R10 全部通过。
-- D2. 输出关键词覆盖最终核对表。
-- D3. 确认 schema、字段数量和长度校验通过后生成最终 JSON。
+进入 `<output>` 前必须确认：
+- R1-R10 全部通过。
+- primary 关键词完整覆盖，否定关键词为 0。
+- schema、字段数量、字段类型全部匹配目标平台。
+- 所有长度结果均来自确定性校验器。
+- 响应外层没有任何 `可见质检记录:`、`最终 JSON:` 或其他包装文本。
+- 四个结构标签数量和顺序正确。
 
-## 触发重写的硬性条件
-任意一条命中时必须重写，不得进入最终 JSON：
-- 任意 R1-R10 检查不通过。
-- 任意受限字段超过目标平台当前有效上限。
-- 需要长度校验但未调用确定性校验器。
-- primary 关键词未完整覆盖，或否定关键词出现次数 > 0。
-- 存在用户素材外的具体数字、参数、认证、合规声明、质保、安装时长、包裹数量、材料等级。
-- 颜色、尺寸、材质、型号等锁定属性与素材不一致。
-- 出现无来源安全/环保/防火/防水/无毒/儿童安全/宠物安全 claim。
-- JSON 字段混用其他平台字段，或数组数量违反平台 schema。
+## `<think>` 可见质检记录格式
 
-## 响应原子性
-一次 Listing 生成请求必须在同一次响应中完成平台规则加载、素材检查、生成、自检和最终 JSON，不得只返回“skill 已加载”“正在分析”“准备生成”等状态说明。
+`<think>` 内只输出简洁、机器可读的 YAML-like 质检摘要，不输出大段产品分析或隐藏推理。
 
-## 强制输出格式
-响应必须严格只包含一组可见质检记录和一组最终 JSON 结构标签，标签外不得出现任何文字或 markdown。
+推荐结构：
 
-可见质检记录至少包含：
-- platform
-- source_check
-- keyword_check
-- format_check
-- length_check
+```text
+platform: AMAZON
+source_check:
+- unsupported_facts: none
+- missing_source: material, color
+keyword_check:
+- primary_covered: yes
+- negative_keywords_found: none
+format_check:
+- schema_match: yes
+- response_envelope: yes
+length_check:
+- validator: deterministic
+- all_fields_pass: yes
+```
 
-最终 JSON 必须只包含目标平台 schema 允许的字段。
+规则：
+- `length_check` 只能转录确定性校验器结论。
+- 若需要记录具体实际长度，只能使用校验器返回的原始值。
+- 不要在 `<think>` 中复制完整 Listing 草稿。
+- 不要把 `<think>` 写成 JSON object 后再加中文标题。
 
-## 通用约束（所有平台适用）
-- **语言**：地道美式英语。
-- **禁止 HTML**：不得使用 `<p>`、`<br>`、`<b>`、`<ul>` 等 HTML 标签。
-- **禁止联系方式**：电话、邮箱、网址、二维码、社交媒体账号。
+## 通用约束
+- **语言**：Listing 内容使用地道美式英语。
+- **禁止 HTML**：不得使用 HTML 标签。
+- **禁止联系方式**：电话、邮箱、网址、二维码、社交账号。
 - **禁止竞品品牌名**：不得出现用户素材以外的品牌名或竞品品牌名。
-- **关键词**：自然嵌入正文，禁止末尾堆砌。
+- **关键词**：自然嵌入，禁止堆砌。
 
-### 禁止词与高风险表达
-以下表达默认禁止，除非平台规则和用户素材明确支持准确使用：
+默认禁止表达：
 - 排名/销量：best, best-selling, bestselling, #1, No. 1, number one, top rated, top seller, leading, unmatched
 - 夸张承诺：perfect, amazing, ultimate, must-have, guaranteed, flawless, unbeatable
 - 主观价值：luxury, luxurious, premium, high-end, elite
 - 促销交易：sale, discount, free shipping, limited time, deal, clearance, coupon
-- 无来源医疗/安全/认证：certified, approved, safe, non-toxic, eco-friendly, fireproof, waterproof, child-safe, pet-safe
+- 无来源安全/认证：certified, approved, safe, non-toxic, eco-friendly, fireproof, waterproof, child-safe, pet-safe
 
-若用户素材明确提供认证或合规信息，可以使用准确认证名称；否则不得使用认证、批准或安全保证类表达。
+若用户素材明确提供认证或合规信息，只能准确使用对应事实，不得扩大 claim。
 
 ## 统一 JSON Schema
 
-### 所有平台通用字段
+所有平台通用字段：
 - `platform`: string
 - `brand`: string（品牌缺失或用户明确要求不输出时可省略）
 - `title`: string
@@ -184,6 +247,7 @@ LOWES:
 `platform` 仅允许：`AMAZON` / `WALMART` / `HOME_DEPOT` / `TARGET` / `LOWES`。
 
 ### AMAZON schema
+```json
 {
   "platform": "AMAZON",
   "brand": "string",
@@ -194,11 +258,13 @@ LOWES:
   "keywords": ["string"],
   "searchTerms": ["string"]
 }
+```
 - `bullets` 正好 5 条。
 - `itemHighlights`、`searchTerms` 必须输出。
 - 不得输出 `productOverviewBullets`。
 
 ### WALMART schema
+```json
 {
   "platform": "WALMART",
   "brand": "string",
@@ -208,11 +274,13 @@ LOWES:
   "keywords": ["string"],
   "searchTerms": ["string"]
 }
+```
 - 默认 5 条 bullets；用户明确要求或素材条件需要时允许 3-10 条。
 - `searchTerms` 必须输出。
 - 不得输出 `productOverviewBullets`。
 
 ### HOME_DEPOT schema
+```json
 {
   "platform": "HOME_DEPOT",
   "brand": "string",
@@ -222,11 +290,13 @@ LOWES:
   "description": "string",
   "keywords": ["string"]
 }
+```
 - `productOverviewBullets` 正好 3 条。
 - `bullets` 正好 6 条。
 - 不得输出 `searchTerms`。
 
 ### TARGET schema
+```json
 {
   "platform": "TARGET",
   "brand": "string",
@@ -235,10 +305,12 @@ LOWES:
   "description": "string",
   "keywords": ["string"]
 }
+```
 - `bullets` 默认正好 5 条。
 - 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
 
 ### LOWES schema
+```json
 {
   "platform": "LOWES",
   "brand": "string",
@@ -247,27 +319,28 @@ LOWES:
   "description": "string",
   "keywords": ["string"]
 }
+```
 - `bullets` 默认正好 5 条。
 - 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
 
 ## 字段缺失处理
-- 平台必填内容的信息来源缺失时不得编造事实。
-- 可以使用有来源的定性表达替代缺失的高风险 claim。
-- 无法安全生成的事实在可见质检记录的 `missing_source` 中说明，不得写入最终 JSON。
+- 平台必填事实缺失时不得编造。
+- 可以用有来源的定性表达替代缺失的高风险 claim。
+- 无法安全生成的事实写入 `<think>` 的 `missing_source`，不得写入 `<output>`。
 - 不得输出 `null`、空字符串、占位符、`N/A`、`TBD`、`unknown`。
 
 ## 长度计算统一标准
-所有长度检查针对最终 JSON 中解码后的字符串值执行，不计算字段名、双引号、反斜杠转义或 JSON 结构字符。
+所有长度检查针对最终 JSON 解码后的字符串值执行，不计算 JSON 字段名、双引号、反斜杠转义或结构字符。
 
 计数前：
 1. 删除字符串首尾空白。
-2. 将连续空格、制表符和换行统一为一个空格；Home Depot description 除外，其最终值本身不得含换行。
+2. 将连续空格、制表符和换行统一为一个空格；Home Depot description 除外，其最终值不得含换行。
 3. 使用规范化后的最终字符串进入 JSON。
 
 计数方式：
 - chars：Unicode code point，空格和标点均计入。
 - bytes：UTF-8 实际字节数。
-- 数组：逐元素独立计数。
+- 数组字段逐元素独立计数。
 - searchTerms：删除空元素后用单个空格拼接，再计算 UTF-8 bytes。
 
-禁止凭感觉判断长度；每个受限字段必须由确定性校验器记录实际计数值。
+任何实际计数必须由确定性校验器产生，禁止模型凭感觉或自行计数。
