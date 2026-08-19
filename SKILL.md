@@ -109,11 +109,13 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 ### R5 · 标题结构
 - 默认：品牌 + 核心品类 + 关键差异点 + 必要属性。
 - 平台 Skill 提供专属标题规则或模板时，以平台规则为准。
+- LOWES 为明确例外：品牌保留在 `brand` 字段，不得写入 `title`。
 
 ### R6 · 卖点质量
 - 每条 bullet 聚焦一个主要特性及对应用户价值。
 - 平台 Skill 明确要求技术型、简洁 highlight 等结构时，以平台规则为准。
-- 禁止为了凑长度重复参数、关键词或场景。
+- 禁止为了凑长度或凑条数重复参数、关键词、场景或近义改写。
+- LOWES 若素材不足以支持至少 7 条互不重复且有来源的卖点，R6 必须失败并标记 `insufficient_source_for_min_bullets`。
 
 ### R7 · 受众视角
 - 使用自然消费者语言。
@@ -134,14 +136,14 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - JSON 字段严格匹配目标平台 schema，禁止混用其他平台专属字段。
 - 禁止把质检记录或长度统计塞入最终 JSON。
 
-### R10 · 字段长度与字节硬校验
-长度数据必须来自宿主运行时的确定性校验器，模型不得自行计算、估算或声称字符数/bytes。
+### R10 · 字段长度与格式硬校验
+长度与格式数据必须来自宿主运行时的确定性校验器，模型不得自行计算、估算或声称字符数/bytes/字符命中次数。
 
 有效的 R10 结果必须满足：
-- `actual`、`bytes`、`pass` 等数值/布尔结果来自确定性校验器返回值。
+- `actual`、`bytes`、`count`、`pass` 等数值/布尔结果来自确定性校验器返回值。
 - 模型只允许转录校验器结果，不得自行填写。
-- 若校验器未返回某字段实际计数，不得写类似 `64 chars`、`122 chars`、`138 bytes` 的数字。
-- 若宿主没有可用的确定性长度校验器，则 R10 必须失败，禁止生成 `<output>`。
+- 若校验器未返回某字段实际计数，不得写类似 `64 chars`、`1 period`、`0 forbidden chars` 等数字。
+- 若宿主没有可用的确定性校验器，则 R10 必须失败，禁止生成 `<output>`。
 
 平台限制：
 
@@ -170,11 +172,16 @@ TARGET:
 - description: chars <= 4000（硬上限；建议生成目标约 500 字符）
 
 LOWES:
-- title: chars <= 150（生成器内部保守上限；实时 taxonomy / supplier template 更严格时，以实时规则为准）
-- bullets[*]: chars <= 250（内部保守上限）
-- description: chars <= 2000（内部保守上限）
+- title: chars <= 250
+- title 不得包含 `brand` 字段值（大小写不敏感；忽略首尾空白）
+- title 禁止字符：换行、回车以及 `~ ! @ $ ^ & * _ ? " | { } < > \\ ® ™ © % ,`；命中数必须为 0
+- bullets count: 7-10
+- bullets[*]: 必须为单句
+- bullets[*] 中 `.` count <= 1；小数点也计入
+- bullets[*] 禁止字符：换行、回车以及 `~ ! @ $ ^ & * _ ? " | { } < > \\ ® ™ © % ,`；命中数必须为 0
+- description: chars <= 2000（建议生成目标约 500 字符）
 
-任一字段超限：
+任一字段或格式硬校验失败：
 1. 只重写违规字段。
 2. 删除重复表达、次要关键词和低价值修饰语。
 3. 禁止直接截断单词。
@@ -186,7 +193,7 @@ LOWES:
 - R1-R10 全部通过。
 - primary 关键词完整覆盖，否定关键词为 0。
 - schema、字段数量、字段类型全部匹配目标平台。
-- 所有长度结果均来自确定性校验器。
+- 所有长度与格式硬校验结果均来自确定性校验器。
 - 响应外层没有任何 `可见质检记录:`、`最终 JSON:` 或其他包装文本。
 - 四个结构标签数量和顺序正确。
 
@@ -213,8 +220,8 @@ length_check:
 ```
 
 规则：
-- `length_check` 只能转录确定性校验器结论。
-- 若需要记录具体实际长度，只能使用校验器返回的原始值。
+- `length_check` 与平台格式检查只能转录确定性校验器结论。
+- 若需要记录具体实际长度或字符命中数，只能使用校验器返回的原始值。
 - 不要在 `<think>` 中复制完整 Listing 草稿。
 - 不要把 `<think>` 写成 JSON object 后再加中文标题。
 
@@ -315,18 +322,20 @@ length_check:
   "platform": "LOWES",
   "brand": "string",
   "title": "string",
-  "bullets": ["string", "string", "string", "string", "string"],
+  "bullets": ["string", "string", "string", "string", "string", "string", "string"],
   "description": "string",
   "keywords": ["string"]
 }
 ```
-- `bullets` 默认正好 5 条。
+- `brand` 可独立输出，但不得重复进入 `title`。
+- `bullets` 必须为 7-10 条；示例展示 7 条最小合法结构，允许继续追加到最多 10 条。
 - 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
 
 ## 字段缺失处理
 - 平台必填事实缺失时不得编造。
 - 可以用有来源的定性表达替代缺失的高风险 claim。
 - 无法安全生成的事实写入 `<think>` 的 `missing_source`，不得写入 `<output>`。
+- LOWES 若素材不足以支持至少 7 条互不重复且有来源的 bullets，必须标记 `insufficient_source_for_min_bullets` 并停止输出，不得通过拆分或重复凑数。
 - 不得输出 `null`、空字符串、占位符、`N/A`、`TBD`、`unknown`。
 
 ## 长度计算统一标准
@@ -342,5 +351,7 @@ length_check:
 - bytes：UTF-8 实际字节数。
 - 数组字段逐元素独立计数。
 - searchTerms：删除空元素后用单个空格拼接，再计算 UTF-8 bytes。
+- LOWES 的 `.` 计数按字符串中字面字符逐个计数，小数点同样计入。
+- LOWES 禁止字符检查必须针对最终规范化后的 title 和每个 bullet 独立执行。
 
 任何实际计数必须由确定性校验器产生，禁止模型凭感觉或自行计数。
