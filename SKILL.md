@@ -1,6 +1,6 @@
 ---
 name: listing
-description: "Unified multi-platform ecommerce listing generation workflow for Amazon, Walmart, Home Depot, Target, and Lowe's listings. Use when generating platform-specific listing content from ProductInformation and SEO inputs. Requires the host runtime to load platform rules through activate_skill before drafting, then applies source-grounded compliance checks, keyword coverage, deterministic length validation, platform schema validation, and a strict parser-safe response envelope."
+description: "Unified multi-platform ecommerce listing generation workflow for Amazon, Walmart, Home Depot, Target, Lowe's, and Best Buy listings. Use when generating platform-specific listing content from ProductInformation and SEO inputs. Requires the host runtime to load platform rules through activate_skill before drafting, then applies source-grounded compliance checks, keyword coverage, deterministic length validation, platform schema validation, and a strict parser-safe response envelope."
 ---
 
 # 电商 Listing 生成专家
@@ -33,36 +33,15 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - JSON 字符串值中不得出现四个结构标签的字面量。
 - 如果平台规则加载失败，只输出一组 `<think>...</think>`，其中标记 `platform_rule_load_failed`；不得输出 `<output>`，也不得添加普通解释文字。
 
-### 明确禁止的错误输出
-
-以下形式全部视为协议失败，必须重写：
-
-```text
-可见质检记录:
-{...}
-
-最终 JSON:
-{...}
-```
-
-```text
-{"source_check": {...}, "final_json": {...}}
-```
-
-```text
-<think>...</think>
-最终 JSON:
-<output>{...}</output>
-```
-
 ## 工作流程（必须按序执行）
-1. **识别平台**：AMAZON / WALMART / HOME_DEPOT / TARGET / LOWES。
+1. **识别平台**：AMAZON / WALMART / HOME_DEPOT / TARGET / LOWES / BESTBUY。
 2. **激活平台规则**：调用宿主运行时提供的 `activate_skill("<platform_name>")`。
    - AMAZON → `activate_skill("amazon")`
    - WALMART → `activate_skill("walmart")`
    - HOME_DEPOT → `activate_skill("home_depot")`
    - TARGET → `activate_skill("target")`
    - LOWES → `activate_skill("lowes")`
+   - BESTBUY → `activate_skill("bestbuy")`
 3. 合并公共规则 + 目标平台规则 + 用户输入素材。
 4. 完成素材分析、草稿、自检和必要重写。
 5. 通过最终结构校验后，按“最高优先级：响应协议”一次性输出。
@@ -110,12 +89,14 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - 默认：品牌 + 核心品类 + 关键差异点 + 必要属性。
 - 平台 Skill 提供专属标题规则或模板时，以平台规则为准。
 - LOWES 为明确例外：品牌保留在 `brand` 字段，不得写入 `title`。
+- BESTBUY 为明确例外：品牌与变体颜色均不得写入 `title`；尺寸可按平台规则使用。
 
 ### R6 · 卖点质量
 - 每条 bullet 聚焦一个主要特性及对应用户价值。
-- 平台 Skill 明确要求技术型、简洁 highlight 等结构时，以平台规则为准。
+- 平台 Skill 明确要求技术型、简洁 highlight 或标题+详情结构时，以平台规则为准。
 - 禁止为了凑长度或凑条数重复参数、关键词、场景或近义改写。
 - LOWES 若素材不足以支持至少 7 条互不重复且有来源的卖点，R6 必须失败并标记 `insufficient_source_for_min_bullets`。
+- BESTBUY 使用 `bulletTitles[i] + bullets[i]` 一一对应结构；允许 1-5 条，优先 5 条，但不得为了满 5 条重复或编造。
 
 ### R7 · 受众视角
 - 使用自然消费者语言。
@@ -142,7 +123,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 有效的 R10 结果必须满足：
 - `actual`、`bytes`、`count`、`pass` 等数值/布尔结果来自确定性校验器返回值。
 - 模型只允许转录校验器结果，不得自行填写。
-- 若校验器未返回某字段实际计数，不得写类似 `64 chars`、`1 period`、`0 forbidden chars` 等数字。
+- 若校验器未返回某字段实际计数，不得自行声称具体长度、字符命中数或段落数。
 - 若宿主没有可用的确定性校验器，则 R10 必须失败，禁止生成 `<output>`。
 
 平台限制：
@@ -181,6 +162,20 @@ LOWES:
 - bullets[*] 禁止字符：换行、回车以及 `~ ! @ $ ^ & * _ ? " | { } < > \\ ® ™ © % ,`；命中数必须为 0
 - description: chars <= 2000（建议生成目标约 500 字符）
 
+BESTBUY:
+- title: chars <= 120
+- title 不得包含 `brand` 字段值（大小写不敏感；忽略首尾空白）
+- title 不得包含已识别的 variant color / finish 值（大小写不敏感）
+- title 禁止短语：`Free Shipping`、`On Sale`、`Best Price`、`#1`、独立单词 `Top`、`Ultra Premium`；大小写不敏感
+- title 禁止特殊符号：`#`、`*`、`!`、`°`、emoji；命中数必须为 0
+- bulletTitles count = bullets count，且 count 在 1-5
+- bulletTitles[*]: chars <= 60
+- bullets[*]: chars <= 440
+- bulletTitles[*] 与 bullets[*] 不得包含 HTML 或 URL / hyperlink
+- description: chars 500-4500
+- description 不得包含 HTML 或 URL / hyperlink
+- description 至少包含 2 个非空自然段
+
 任一字段或格式硬校验失败：
 1. 只重写违规字段。
 2. 删除重复表达、次要关键词和低价值修饰语。
@@ -194,7 +189,7 @@ LOWES:
 - primary 关键词完整覆盖，否定关键词为 0。
 - schema、字段数量、字段类型全部匹配目标平台。
 - 所有长度与格式硬校验结果均来自确定性校验器。
-- 响应外层没有任何 `可见质检记录:`、`最终 JSON:` 或其他包装文本。
+- 响应外层没有额外包装文本。
 - 四个结构标签数量和顺序正确。
 
 ## `<think>` 可见质检记录格式
@@ -223,7 +218,6 @@ length_check:
 - `length_check` 与平台格式检查只能转录确定性校验器结论。
 - 若需要记录具体实际长度或字符命中数，只能使用校验器返回的原始值。
 - 不要在 `<think>` 中复制完整 Listing 草稿。
-- 不要把 `<think>` 写成 JSON object 后再加中文标题。
 
 ## 通用约束
 - **语言**：Listing 内容使用地道美式英语。
@@ -251,7 +245,7 @@ length_check:
 - `description`: string
 - `keywords`: string[]
 
-`platform` 仅允许：`AMAZON` / `WALMART` / `HOME_DEPOT` / `TARGET` / `LOWES`。
+`platform` 仅允许：`AMAZON` / `WALMART` / `HOME_DEPOT` / `TARGET` / `LOWES` / `BESTBUY`。
 
 ### AMAZON schema
 ```json
@@ -331,11 +325,28 @@ length_check:
 - `bullets` 必须为 7-10 条；示例展示 7 条最小合法结构，允许继续追加到最多 10 条。
 - 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
 
+### BESTBUY schema
+```json
+{
+  "platform": "BESTBUY",
+  "brand": "string",
+  "title": "string",
+  "bulletTitles": ["string", "string", "string", "string", "string"],
+  "bullets": ["string", "string", "string", "string", "string"],
+  "description": "string",
+  "keywords": ["string"]
+}
+```
+- `brand` 可独立输出，但不得重复进入 `title`。
+- `bulletTitles` 与 `bullets` 必须同时输出、长度一致，合法数量为 1-5；示例展示 5 条满配结构。
+- 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
+
 ## 字段缺失处理
 - 平台必填事实缺失时不得编造。
 - 可以用有来源的定性表达替代缺失的高风险 claim。
 - 无法安全生成的事实写入 `<think>` 的 `missing_source`，不得写入 `<output>`。
 - LOWES 若素材不足以支持至少 7 条互不重复且有来源的 bullets，必须标记 `insufficient_source_for_min_bullets` 并停止输出，不得通过拆分或重复凑数。
+- BESTBUY 若素材不足以在不重复、不新增事实的前提下生成至少 500 字符 description，必须标记 `insufficient_source_for_description_min_length` 并停止输出。
 - 不得输出 `null`、空字符串、占位符、`N/A`、`TBD`、`unknown`。
 
 ## 长度计算统一标准
@@ -343,15 +354,17 @@ length_check:
 
 计数前：
 1. 删除字符串首尾空白。
-2. 将连续空格、制表符和换行统一为一个空格；Home Depot description 除外，其最终值不得含换行。
-3. 使用规范化后的最终字符串进入 JSON。
+2. 默认将连续空格和制表符统一为一个空格。
+3. 保留平台明确要求的 description 换行结构；BESTBUY description 的自然段换行必须保留用于段落校验。
+4. 使用规范化后的最终字符串进入 JSON。
 
 计数方式：
-- chars：Unicode code point，空格和标点均计入。
+- chars：Unicode code point，空格、标点和保留的换行均计入。
 - bytes：UTF-8 实际字节数。
 - 数组字段逐元素独立计数。
 - searchTerms：删除空元素后用单个空格拼接，再计算 UTF-8 bytes。
 - LOWES 的 `.` 计数按字符串中字面字符逐个计数，小数点同样计入。
 - LOWES 禁止字符检查必须针对最终规范化后的 title 和每个 bullet 独立执行。
+- BESTBUY 的品牌、变体颜色、禁词、特殊符号、HTML、URL、数组长度与段落数均由确定性校验器检查。
 
 任何实际计数必须由确定性校验器产生，禁止模型凭感觉或自行计数。
