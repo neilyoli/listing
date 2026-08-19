@@ -165,9 +165,9 @@ HOME_DEPOT:
 - description 换行数量必须为 0
 
 TARGET:
-- title: chars <= 150（生成器内部保守上限；实时 taxonomy / item template 更严格时，以实时规则为准）
-- bullets[*]: chars <= 250（内部保守上限）
-- description: chars <= 2000（内部保守上限）
+- title: chars <= 150（硬上限；建议生成目标约 120 字符；实时 taxonomy / item template 更严格时，以实时规则为准）
+- bullets[*]: chars <= 254（硬上限；建议生成目标约 200 字符）
+- description: chars <= 4000（硬上限；建议生成目标约 500 字符）
 
 LOWES:
 - title: chars <= 150（生成器内部保守上限；实时 taxonomy / supplier template 更严格时，以实时规则为准）
