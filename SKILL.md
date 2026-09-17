@@ -97,6 +97,7 @@ description: "Unified multi-platform ecommerce listing generation workflow for A
 - 禁止为了凑长度或凑条数重复参数、关键词、场景或近义改写。
 - LOWES 若素材不足以支持至少 7 条互不重复且有来源的卖点，R6 必须失败并标记 `insufficient_source_for_min_bullets`。
 - BESTBUY 使用 `bulletTitles[i] + bullets[i]` 一一对应结构；允许 1-5 条，优先 5 条，但不得为了满 5 条重复或编造。
+- 数量覆盖规则：如运行时上下文（用户素材）提供 bulletPointCount，各平台 `bullets` 数量以 bulletPointCount 为准，覆盖平台默认数量规则（含最低条数要求，此时 `insufficient_source_for_min_bullets` 以 bulletPointCount 为参照）；未提供 bulletPointCount 时保持各平台默认数量规则不变。
 
 ### R7 · 受众视角
 - 使用自然消费者语言。
@@ -260,7 +261,7 @@ length_check:
   "searchTerms": ["string"]
 }
 ```
-- `bullets` 正好 5 条。
+- `bullets` 默认正好 5 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - `itemHighlights`、`searchTerms` 必须输出。
 - 不得输出 `productOverviewBullets`。
 
@@ -276,7 +277,7 @@ length_check:
   "searchTerms": ["string"]
 }
 ```
-- 默认 5 条 bullets；用户明确要求或素材条件需要时允许 3-10 条。
+- 默认 5 条 bullets；用户明确要求或素材条件需要时允许 3-10 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - `searchTerms` 必须输出。
 - 不得输出 `productOverviewBullets`。
 
@@ -293,7 +294,7 @@ length_check:
 }
 ```
 - `productOverviewBullets` 正好 3 条。
-- `bullets` 正好 6 条。
+- `bullets` 默认正好 6 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 不得输出 `searchTerms`。
 
 ### TARGET schema
@@ -307,7 +308,7 @@ length_check:
   "keywords": ["string"]
 }
 ```
-- `bullets` 默认正好 5 条。
+- `bullets` 默认正好 5 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
 
 ### LOWES schema
@@ -322,7 +323,7 @@ length_check:
 }
 ```
 - `brand` 可独立输出，但不得重复进入 `title`。
-- `bullets` 必须为 7-10 条；示例展示 7 条最小合法结构，允许继续追加到最多 10 条。
+- `bullets` 默认为 7-10 条；示例展示 7 条最小合法结构，允许继续追加到最多 10 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
 
 ### BESTBUY schema
@@ -338,7 +339,7 @@ length_check:
 }
 ```
 - `brand` 可独立输出，但不得重复进入 `title`。
-- `bulletTitles` 与 `bullets` 必须同时输出、长度一致，合法数量为 1-5；示例展示 5 条满配结构。
+- `bulletTitles` 与 `bullets` 必须同时输出、长度一致，合法数量为 1-5；示例展示 5 条满配结构；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 不得输出 `searchTerms`、`itemHighlights`、`productOverviewBullets`。
 
 ## 字段缺失处理

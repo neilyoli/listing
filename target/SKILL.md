@@ -25,7 +25,7 @@ description: "Use this skill when generating a Target / Target Plus listing for 
 - 不得为 SEO 重复堆砌同义词。
 
 ### Bullets（Highlights / Key Features）
-- 默认输出 **正好 5 条**。
+- 默认输出 **正好 5 条**；如运行时上下文提供 bulletPointCount，则按 bulletPointCount 数量输出。
 - **硬上限**：每条 254 字符；实时模板更严格时，以更严格值为准。
 - **建议目标**：每条约 200 字符；素材信息不足时允许更短，不得为了接近目标长度重复、扩写或编造。
 - 每条只聚焦一个主要购买决策点，内容仅使用有来源的以下信息：
@@ -67,7 +67,7 @@ description: "Use this skill when generating a Target / Target Plus listing for 
 遵守总控 `TARGET schema`。
 本平台额外要求：
 - `platform` 必须为 `"TARGET"`。
-- `bullets` 默认正好 5 条。
+- `bullets` 默认正好 5 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 不输出 `searchTerms`。
 - 不输出 `itemHighlights`。
 - 不输出 `productOverviewBullets`。

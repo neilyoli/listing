@@ -84,7 +84,7 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 - 极简主义，仅保留核心利益点（承重、材质、核心功能），不含形容词
 
 ### Bullets（六点详细卖点）
-- **6 条**，每条 210-250 字符推荐 170-230 字符，绝对不得超过 250 字符；信息不足时可以更短，禁止为了凑长度重复或编造。
+- 默认 **6 条**，如运行时上下文提供 bulletPointCount，则按 bulletPointCount 数量生成。每条 210-250 字符推荐 170-230 字符，绝对不得超过 250 字符；信息不足时可以更短，禁止为了凑长度重复或编造。
 - 应优先包含素材中已提供的技术参数。若素材未提供承重、LED 亮度、认证、电流、调节档位等信息，不得补写具体数值或认证，只能使用有来源的功能描述。
 - 格式：`小标题: 详细技术参数和应用场景`
 - 强制内容顺序：
@@ -130,5 +130,5 @@ description: "Use this skill when generating a Home Depot Listing for furniture 
 遵守总控 `HOME_DEPOT schema`。
 本平台额外要求：
 - `productOverviewBullets` 正好 3 条
-- `bullets` 正好 6 条
+- `bullets` 默认正好 6 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准
 - 不得输出 `searchTerms`

@@ -38,7 +38,7 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 - 超长时必须压缩语义，不得截断单词
 
 ### Bullets（五点描述）
-- **数量**：正好 5 条，前三条优先展示最重要的核心卖点
+- **数量**：默认正好 5 条，前三条优先展示最重要的核心卖点；如运行时上下文提供 bulletPointCount，则按 bulletPointCount 数量生成
 - **内容结构**：每条只围绕一个主要特性展开，并说明该特性带来的用户收益；避免在同一条中堆叠多个无关卖点
 - **长度目标**：建议每条 120-220 字符；默认保守上限为 250 字符
 - **类目优先**：若实时 Amazon Product Type Definition、类目模板或编辑页面给出不同上限，以更严格的上限为准，不得假定所有类目均允许 500 字符
@@ -81,7 +81,7 @@ description: "Use this skill when generating an Amazon Listing for furniture pro
 本平台额外要求：
 - `title` 必须 <=75 字符
 - `itemHighlights` 必须输出，且 <=125 字符
-- `bullets` 正好 5 条
+- `bullets` 默认正好 5 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准
 - 每条 `bullets` 默认 <=250 字符；若类目规则更严格，以类目规则为准
 - `searchTerms` 必须输出，合计不超过 250 bytes
 - 不得输出 `productOverviewBullets`

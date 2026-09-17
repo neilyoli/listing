@@ -20,7 +20,7 @@ description: "Use this skill when generating a Walmart Listing for furniture pro
 - 不得为了覆盖关键词导致标题超过 100 字符。
 
 ### Bullets（Key Features）
-- 默认输出 **5 条** Key Features。
+- 默认输出 **5 条** Key Features；如运行时上下文提供 bulletPointCount，则按 bulletPointCount 数量输出。
 - 只有用户明确要求，或素材信息明显不足/明显丰富时，才允许输出 3-10 条。
 - 每条 500 字符以内。
 - 默认排序：
@@ -49,7 +49,7 @@ description: "Use this skill when generating a Walmart Listing for furniture pro
 遵守总控 `WALMART schema`。
 本平台额外要求：
 - `platform` 必须为 `"WALMART"`。
-- `bullets` 默认输出 5 条。
+- `bullets` 默认输出 5 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 用户明确要求或素材条件需要时，允许输出 3-10 条。
 - `searchTerms` 必须输出。
 - 不得输出 `productOverviewBullets`。

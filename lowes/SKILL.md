@@ -28,7 +28,7 @@ description: "Use this skill when generating a Lowe's listing for furniture and 
 - 最终 title 必须通过禁止字符确定性检查；命中任一禁止字符必须重写。
 
 ### Bullets（Key Features）
-- 输出 **7-10 条**；默认优先生成 7 条，素材充分且存在额外独立高价值卖点时可扩展到 8-10 条。
+- 输出 **7-10 条**；默认优先生成 7 条，素材充分且存在额外独立高价值卖点时可扩展到 8-10 条；如运行时上下文提供 bulletPointCount，则按 bulletPointCount 数量输出，覆盖默认 7-10 数量规则，素材无法支持该数量时不得重复或编造凑数。
 - 每条突出一个真实、可验证的产品特性或优势，优先使用技术事实、功能和对应实际用途。
 - 所有表述必须与用户素材一致；若提供产品图片或可见视觉素材，文字不得与可见颜色、结构、门/抽屉数量、形态等信息冲突。
 - 输出前检查明显拼写错误；产品名、品牌、型号、专有词和素材中的原始属性拼写不得擅自改写。
@@ -91,7 +91,7 @@ description: "Use this skill when generating a Lowe's listing for furniture and 
 本平台额外要求：
 - `platform` 必须为 `"LOWES"`。
 - `brand` 可独立输出，但不得重复进入 `title`。
-- `bullets` 必须为 7-10 条。
+- `bullets` 默认为 7-10 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 不输出 `searchTerms`。
 - 不输出 `itemHighlights`。
 - 不输出 `productOverviewBullets`。

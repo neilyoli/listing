@@ -43,6 +43,7 @@ Best Buy 卖点为一一对应的两列信息：
 数量与长度：
 - 最少 **1 条**，最多 **5 条**。
 - 默认优先生成 **5 条**；素材不足以支持 5 个独立卖点时允许生成 1-4 条，不得重复或编造凑满 5 条。
+- 如运行时上下文提供 bulletPointCount，则按 bulletPointCount 数量生成，覆盖默认优先 5 条规则。
 - `bulletTitles[*]`：每条最多 **60 字符**。
 - `bullets[*]`：每条最多 **440 字符**。
 
@@ -91,7 +92,7 @@ Best Buy 卖点为一一对应的两列信息：
 本平台额外要求：
 - `platform` 必须为 `"BESTBUY"`。
 - `brand` 可独立输出，但不得重复进入 `title`。
-- `bulletTitles` 与 `bullets` 必须同时输出且长度一致，为 1-5 条。
+- `bulletTitles` 与 `bullets` 必须同时输出且长度一致，为 1-5 条；如运行时提供 bulletPointCount，则以 bulletPointCount 为准。
 - 不输出 `searchTerms`。
 - 不输出 `itemHighlights`。
 - 不输出 `productOverviewBullets`。
