@@ -16,8 +16,8 @@ description: "Use this skill when generating a Target / Target Plus listing for 
 ## 字段规则
 
 ### Title（Item Name / 产品标题）
-- **硬上限**：150 字符；实时 Target 模板更严格时，以更严格值为准。
-- **建议目标**：约 120 字符；优先保证信息完整、自然可读，不为凑长度添加低价值修饰语。
+- **硬上限**：250 字符；实时 Target 模板更严格时，以更严格值为准。
+- **建议目标**：约 200 字符；优先保证信息完整、自然可读，不为凑长度添加低价值修饰语。
 - 推荐结构：`[Brand] + [Product Title]`，其中 Product Title 优先包含核心商品类型、关键差异点和必要变体属性。
 - 优先保留：品牌、核心商品类型、1 个关键差异点、颜色/尺寸等必要变体属性。
 - 场景、人群、营销修饰语和次要关键词优先移入 bullets / description。
